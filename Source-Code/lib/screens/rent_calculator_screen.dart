@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/rent_calculation.dart';
+import 'agreement_checklist_screen.dart';
 import 'agreements_screen.dart';
 import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
@@ -137,6 +138,14 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const RepairsScreen(),
+      ),
+    );
+  }
+
+  void _openChecklist() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const AgreementChecklistScreen(),
       ),
     );
   }
@@ -391,6 +400,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('Track repair costs and pending fixes'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openRepairs,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('checklist_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.checklist_rtl_outlined),
+                title: const Text('Agreement checklist & sign'),
+                subtitle: const Text('Verify clauses and capture signature'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openChecklist,
               ),
             ),
           ],

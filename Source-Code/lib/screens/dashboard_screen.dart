@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'agreement_checklist_screen.dart';
 import 'agreements_screen.dart';
 import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
@@ -150,6 +151,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const RepairsScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_checklist_tile'),
+              leading: Icon(Icons.checklist_rtl_outlined, color: colors.primary),
+              title: const Text('Agreement checklist & sign'),
+              subtitle: const Text('Verify lease clauses and sign digitally'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AgreementChecklistScreen(),
                 ),
               ),
             ),

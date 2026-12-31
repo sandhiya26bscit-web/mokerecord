@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/rental_agreement.dart';
 import '../services/agreement_storage.dart';
+import 'agreement_checklist_screen.dart';
 import 'document_vault_screen.dart';
 
 enum _AgreementFilter { all, alerts, active }
@@ -119,6 +120,16 @@ class _AgreementsScreenState extends State<AgreementsScreen> {
       appBar: AppBar(
         title: const Text('Agreements & Alerts'),
         actions: [
+          IconButton(
+            key: const Key('agreements_open_checklist_button'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AgreementChecklistScreen(),
+              ),
+            ),
+            tooltip: 'Agreement Checklists',
+            icon: const Icon(Icons.checklist_rtl_outlined),
+          ),
           IconButton(
             key: const Key('agreements_open_vault_button'),
             onPressed: () => Navigator.of(context).push(
