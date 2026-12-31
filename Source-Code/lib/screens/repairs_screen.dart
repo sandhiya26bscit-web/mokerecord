@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/rental_agreement.dart';
 import '../models/repair_record.dart';
+import '../services/privacy_security_service.dart';
 import '../services/repair_storage.dart';
+import '../utils/formatters.dart' show formatCurrency;
+import '../widgets/summary_cards.dart';
 
 class RepairsScreen extends StatefulWidget {
   const RepairsScreen({
@@ -228,74 +231,24 @@ class _RepairsSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
+    final hideBalances =
+        PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false;
+    return SummaryMetricsCard(
       key: const Key('repairs_summary_card'),
-      color: colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: _RepairStatColumn(
-                label: 'Pending',
-                value: '$pendingCount',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _RepairStatColumn(
-                label: 'Paid Total',
-                value: '₹${completedCost.toStringAsFixed(0)}',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _RepairStatColumn(
-                label: 'Pending Est.',
-                value: '₹${pendingEstimate.toStringAsFixed(0)}',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-          ],
+      metrics: [
+        MetricStatItem(label: 'Pending', value: '$pendingCount'),
+        MetricStatItem(
+          label: 'Paid Total',
+          value: formatCurrency(completedCost, mask: hideBalances, decimals: 0),
         ),
-      ),
-    );
-  }
-}
-
-class _RepairStatColumn extends StatelessWidget {
-  const _RepairStatColumn({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.textTheme,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: color,
+        MetricStatItem(
+          label: 'Pending Est.',
+          value: formatCurrency(
+            pendingEstimate,
+            mask: hideBalances,
+            decimals: 0,
           ),
         ),
-        const SizedBox(height: 2),
-        Text(label, style: textTheme.labelMedium?.copyWith(color: color)),
       ],
     );
   }
@@ -382,7 +335,7 @@ class _RepairRecordCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              '$costLabel: ₹${record.cost.toStringAsFixed(2)}',
+              '$costLabel: ${formatCurrency(record.cost, mask: PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false)}',
               style: textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: colors.primary,
