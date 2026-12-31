@@ -6,6 +6,7 @@ import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
 import 'inspection_reports_screen.dart';
 import 'payment_calendar_screen.dart';
+import 'property_comparison_screen.dart';
 import 'rental_budget_screen.dart';
 import 'repairs_screen.dart';
 import 'shared_expenses_screen.dart';
@@ -198,6 +199,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const UtilityBillsScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_compare_tile'),
+              leading: Icon(Icons.compare_arrows_outlined, color: colors.primary),
+              title: const Text('Compare properties'),
+              subtitle: const Text('Compare rent, deposits, and facilities'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PropertyComparisonScreen(),
                 ),
               ),
             ),

@@ -7,6 +7,7 @@ import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
 import 'inspection_reports_screen.dart';
 import 'payment_calendar_screen.dart';
+import 'property_comparison_screen.dart';
 import 'rental_budget_screen.dart';
 import 'repairs_screen.dart';
 import 'shared_expenses_screen.dart';
@@ -164,6 +165,14 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const UtilityBillsScreen(),
+      ),
+    );
+  }
+
+  void _openPropertyComparison() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const PropertyComparisonScreen(),
       ),
     );
   }
@@ -451,6 +460,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('Track utility bills and payment history'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openUtilityBills,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('compare_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.compare_arrows_outlined),
+                title: const Text('Compare properties'),
+                subtitle: const Text('Compare rent, deposits, and facilities'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openPropertyComparison,
               ),
             ),
           ],
