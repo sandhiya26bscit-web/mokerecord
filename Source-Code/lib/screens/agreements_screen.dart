@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/rental_agreement.dart';
 import '../services/agreement_storage.dart';
+import '../services/privacy_security_service.dart';
+import '../utils/formatters.dart' show formatCurrency;
 import 'agreement_checklist_screen.dart';
 import 'document_vault_screen.dart';
+import 'payment_calendar_screen.dart';
 
 enum _AgreementFilter { all, alerts, active }
 
@@ -120,6 +123,16 @@ class _AgreementsScreenState extends State<AgreementsScreen> {
       appBar: AppBar(
         title: const Text('Agreements & Alerts'),
         actions: [
+          IconButton(
+            key: const Key('agreements_open_payments_button'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const PaymentCalendarScreen(),
+              ),
+            ),
+            tooltip: 'Payment Calendar',
+            icon: const Icon(Icons.calendar_month_outlined),
+          ),
           IconButton(
             key: const Key('agreements_open_checklist_button'),
             onPressed: () => Navigator.of(context).push(
@@ -405,7 +418,7 @@ class _AgreementCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Rent: ₹${agreement.monthlyRent.toStringAsFixed(2)} / month',
+              'Rent: ${formatCurrency(agreement.monthlyRent, mask: PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false)} / month',
               style: textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
