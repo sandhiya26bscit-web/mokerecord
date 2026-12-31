@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../models/privacy_settings.dart';
 import '../services/privacy_security_service.dart';
 import '../services/reading_history_storage.dart';
+import 'backup_restore_screen.dart';
 
 class AppLockOverlay extends StatefulWidget {
   const AppLockOverlay({
@@ -483,6 +484,19 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
                           'Remove all recently viewed topics and reading logs',
                         ),
                         onTap: _clearReadingHistory,
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        key: const Key('privacy_backup_tile'),
+                        leading: const Icon(Icons.backup_outlined),
+                        title: Text(strings.backupRestoreTitle),
+                        subtitle: Text(strings.backupRestoreSubtitle),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const BackupRestoreScreen(),
+                          ),
+                        ),
                       ),
                       const Divider(height: 1),
                       ListTile(

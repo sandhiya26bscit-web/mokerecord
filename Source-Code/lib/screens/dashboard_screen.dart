@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import 'agreement_checklist_screen.dart';
 import 'agreements_screen.dart';
+import 'backup_restore_screen.dart';
 import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
 import 'emergency_safety_screen.dart';
@@ -433,6 +434,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const PrivacySettingsScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_backup_tile'),
+              leading: Icon(Icons.backup_outlined, color: colors.primary),
+              title: Text(strings.backupRestoreTitle),
+              subtitle: Text(strings.backupRestoreSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const BackupRestoreScreen(),
                 ),
               ),
             ),

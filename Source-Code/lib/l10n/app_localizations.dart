@@ -159,6 +159,8 @@ class AppStrings {
     required this.recommendationsSubtitle,
     required this.privacySecurityTitle,
     required this.privacySecuritySubtitle,
+    required this.backupRestoreTitle,
+    required this.backupRestoreSubtitle,
   });
 
   final AppLanguage language;
@@ -232,6 +234,8 @@ class AppStrings {
   final String recommendationsSubtitle;
   final String privacySecurityTitle;
   final String privacySecuritySubtitle;
+  final String backupRestoreTitle;
+  final String backupRestoreSubtitle;
 
   static AppStrings of(BuildContext context) {
     final controller = AppLanguageScope.maybeOf(context);
@@ -319,6 +323,9 @@ class AppStrings {
     privacySecurityTitle: 'App lock & privacy',
     privacySecuritySubtitle:
         'Configure biometric/PIN lock, timeout, and privacy controls',
+    backupRestoreTitle: 'Backup & restore',
+    backupRestoreSubtitle:
+        'Back up and restore all rental records, library, and settings',
   );
 
   static const tamil = AppStrings._(
@@ -396,6 +403,9 @@ class AppStrings {
     privacySecurityTitle: 'செயலி பூட்டு & தனியுரிமை',
     privacySecuritySubtitle:
         'பயோமெட்ரிக்/PIN பூட்டு மற்றும் தனியுரிமை அமைப்புகள்',
+    backupRestoreTitle: 'காப்புப்பிரதி & மீட்டமைப்பு',
+    backupRestoreSubtitle:
+        'அனைத்து வாடகை பதிவுகள் மற்றும் அமைப்புகளை காப்புப்பிரதி செய்',
   );
 
   static const hindi = AppStrings._(
@@ -473,5 +483,8 @@ class AppStrings {
     privacySecurityTitle: 'ऐप लॉक और गोपनीयता',
     privacySecuritySubtitle:
         'बायोमेट्रिक/पिन लॉक, ऑटो-लॉक और गोपनीयता नियंत्रण सेट करें',
+    backupRestoreTitle: 'बैकअप और रिस्टोर',
+    backupRestoreSubtitle:
+        'सभी किराया रिकॉर्ड, लाइब्रेरी और सेटिंग्स का बैकअप व रिस्टोर करें',
   );
 }

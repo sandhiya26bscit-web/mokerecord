@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'backup_restore_screen.dart';
 import 'expense_analytics_screen.dart';
 import 'pdf_export_screen.dart';
 import 'reading_history_screen.dart';
@@ -73,6 +74,21 @@ class HistoryScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const ReadingHistoryScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('history_backup_tile'),
+              leading: Icon(Icons.backup_outlined, color: colors.primary),
+              title: Text(strings.backupRestoreTitle),
+              subtitle: Text(strings.backupRestoreSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const BackupRestoreScreen(),
                 ),
               ),
             ),
