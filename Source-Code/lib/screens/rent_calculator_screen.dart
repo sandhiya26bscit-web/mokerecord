@@ -5,14 +5,19 @@ import '../models/rent_calculation.dart';
 import '../services/privacy_security_service.dart';
 import 'agreement_checklist_screen.dart';
 import 'agreements_screen.dart';
+import 'backup_restore_screen.dart';
 import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
 import 'emergency_safety_screen.dart';
 import 'expense_analytics_screen.dart';
 import 'inspection_reports_screen.dart';
+import 'language_settings_screen.dart';
+import 'learning_recommendations_screen.dart';
 import 'payment_calendar_screen.dart';
 import 'pdf_export_screen.dart';
+import 'privacy_settings_screen.dart';
 import 'property_comparison_screen.dart';
+import 'reading_history_screen.dart';
 import 'rental_budget_screen.dart';
 import 'rental_library_screen.dart';
 import 'rental_timeline_screen.dart';
@@ -598,6 +603,81 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: Text(strings.pdfExportSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openPdfExport,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('reading_history_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.auto_stories_outlined),
+                title: Text(strings.readingHistoryTitle),
+                subtitle: Text(strings.readingHistorySubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ReadingHistoryScreen(),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('recommendations_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.auto_awesome_outlined),
+                title: Text(strings.recommendationsTitle),
+                subtitle: Text(strings.recommendationsSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const LearningRecommendationsScreen(),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('language_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.translate),
+                title: Text(strings.languageTitle),
+                subtitle: Text(strings.languageSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const LanguageSettingsScreen(),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('privacy_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.lock_outline),
+                title: Text(strings.privacySecurityTitle),
+                subtitle: Text(strings.privacySecuritySubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PrivacySettingsScreen(),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('backup_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.backup_outlined),
+                title: Text(strings.backupRestoreTitle),
+                subtitle: Text(strings.backupRestoreSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const BackupRestoreScreen(),
+                  ),
+                ),
               ),
             ),
           ],

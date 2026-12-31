@@ -15,7 +15,21 @@ class HistoryScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final strings = AppStrings.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(strings.historyTitle)),
+      appBar: AppBar(
+        title: Text(strings.historyTitle),
+        actions: [
+          IconButton(
+            key: const Key('history_open_backup_button'),
+            tooltip: strings.backupRestoreTitle,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const BackupRestoreScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.backup_outlined),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

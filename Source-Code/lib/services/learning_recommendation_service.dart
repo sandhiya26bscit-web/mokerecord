@@ -6,6 +6,7 @@ import '../models/rental_library_entry.dart';
 import 'agreement_storage.dart';
 import 'complaint_storage.dart';
 import 'inspection_storage.dart';
+import 'privacy_security_service.dart';
 import 'reading_history_storage.dart';
 import 'rental_library_storage.dart';
 
@@ -77,12 +78,23 @@ class LearningRecommendationService {
   }
 
   Future<LearningRecommendationsResult> loadRecommendations() async {
+    final privacy = await const PrivacyStorage().loadSettings();
+    final usePersonalSignals = privacy.analyticsConsent;
+
     final customEntries = await libraryStorage.loadCustomEntries();
     final bookmarks = await libraryStorage.loadBookmarks();
-    final history = await historyStorage.loadHistory();
-    final agreements = await agreementStorage.loadAgreements();
-    final complaints = await complaintStorage.loadComplaints();
-    final inspections = await inspectionStorage.loadReports();
+    final history = usePersonalSignals
+        ? await historyStorage.loadHistory()
+        : const <ReadingHistoryEntry>[];
+    final agreements = usePersonalSignals
+        ? await agreementStorage.loadAgreements()
+        : const [];
+    final complaints = usePersonalSignals
+        ? await complaintStorage.loadComplaints()
+        : const [];
+    final inspections = usePersonalSignals
+        ? await inspectionStorage.loadReports()
+        : const [];
     final focusTopics = await loadFocusTopics();
     final dismissedIds = await loadDismissedIds();
 

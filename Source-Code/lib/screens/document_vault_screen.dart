@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/rental_agreement.dart';
 import '../models/vault_document.dart';
+import '../services/privacy_security_service.dart';
 import '../services/vault_storage.dart';
 
 class DocumentVaultScreen extends StatefulWidget {
@@ -23,8 +24,11 @@ class DocumentVaultScreen extends StatefulWidget {
 
 class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
   final _searchController = TextEditingController();
+  final _vaultPinController = TextEditingController();
   List<VaultDocument> _documents = [];
   bool _loading = true;
+  bool _vaultUnlocked = false;
+  String? _vaultError;
   VaultCategory? _selectedCategory;
   bool _onlyRenewalAlerts = false;
   String _query = '';
@@ -40,6 +44,7 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _vaultPinController.dispose();
     super.dispose();
   }
 
@@ -134,6 +139,120 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
         )
         .length;
     final renewalAlertCount = expiredCount + expiringSoonCount;
+
+    final privacyController = PrivacyScope.maybeOf(context);
+    final requiresVaultUnlock = !_vaultUnlocked &&
+        privacyController != null &&
+        privacyController.settings.lockVaultSeparately &&
+        (privacyController.settings.hasPinConfigured ||
+            privacyController.biometricsAvailable);
+
+    if (requiresVaultUnlock) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Document Vault')),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Card(
+                key: const Key('vault_lock_gate'),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Icon(Icons.folder_shared_outlined,
+                          size: 44, color: colors.primary),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Vault Protected',
+                        style: textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Verify your identity to access stored agreements and receipts.',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      if (privacyController.biometricsAvailable) ...[
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          key: const Key('vault_unlock_biometric_button'),
+                          onPressed: () async {
+                            final ok = await privacyController.authenticator
+                                .authenticate(
+                              reason: 'Unlock your Document Vault',
+                            );
+                            if (!mounted) return;
+                            setState(() {
+                              if (ok) {
+                                _vaultUnlocked = true;
+                                _vaultError = null;
+                              } else {
+                                _vaultError = 'Biometric check failed';
+                              }
+                            });
+                          },
+                          icon: const Icon(Icons.fingerprint),
+                          label: const Text('Unlock Vault with Biometrics'),
+                        ),
+                      ],
+                      if (privacyController.settings.hasPinConfigured) ...[
+                        const SizedBox(height: 14),
+                        TextField(
+                          key: const Key('vault_unlock_pin_field'),
+                          controller: _vaultPinController,
+                          keyboardType: TextInputType.number,
+                          obscureText: true,
+                          maxLength: 4,
+                          decoration: const InputDecoration(
+                            labelText: '4-digit PIN',
+                            border: OutlineInputBorder(),
+                            counterText: '',
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
+                          key: const Key('vault_unlock_pin_button'),
+                          onPressed: () {
+                            final valid = privacyController.settings
+                                .verifyPin(_vaultPinController.text);
+                            setState(() {
+                              if (valid) {
+                                _vaultUnlocked = true;
+                                _vaultError = null;
+                              } else {
+                                _vaultError = 'Incorrect 4-digit PIN';
+                              }
+                            });
+                          },
+                          icon: const Icon(Icons.pin_outlined),
+                          label: const Text('Unlock Vault with PIN'),
+                        ),
+                      ],
+                      if (_vaultError != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          _vaultError!,
+                          style: TextStyle(color: colors.error),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(

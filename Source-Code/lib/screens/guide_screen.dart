@@ -17,7 +17,31 @@ class GuideScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final strings = AppStrings.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(strings.guideTitle)),
+      appBar: AppBar(
+        title: Text(strings.guideTitle),
+        actions: [
+          IconButton(
+            key: const Key('guide_open_language_button'),
+            tooltip: strings.languageTitle,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const LanguageSettingsScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.translate),
+          ),
+          IconButton(
+            key: const Key('guide_open_privacy_button'),
+            tooltip: strings.privacySecurityTitle,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const PrivacySettingsScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.lock_outline),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
