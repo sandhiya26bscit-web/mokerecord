@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../models/agreement_checklist.dart';
 import '../models/rental_agreement.dart';
 import '../services/checklist_storage.dart';
+import '../widgets/summary_cards.dart';
+import 'document_vault_screen.dart';
 
 enum _ChecklistFilter { all, pending, signed }
 
@@ -112,6 +114,18 @@ class _AgreementChecklistScreenState extends State<AgreementChecklistScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Agreement Checklists'),
+        actions: [
+          IconButton(
+            key: const Key('checklist_open_vault_button'),
+            tooltip: 'Document Vault',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const DocumentVaultScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.folder_copy_outlined),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('add_checklist_fab'),
@@ -711,74 +725,12 @@ class _ChecklistSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
+    return SummaryMetricsCard(
       key: const Key('checklist_summary_card'),
-      color: colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: _SummaryStat(
-                label: 'Total',
-                value: '$totalCount',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _SummaryStat(
-                label: 'Pending',
-                value: '$pendingCount',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _SummaryStat(
-                label: 'Signed',
-                value: '$signedCount',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SummaryStat extends StatelessWidget {
-  const _SummaryStat({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.textTheme,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: color,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(label, style: textTheme.labelMedium?.copyWith(color: color)),
+      metrics: [
+        MetricStatItem(label: 'Total', value: '$totalCount'),
+        MetricStatItem(label: 'Pending', value: '$pendingCount'),
+        MetricStatItem(label: 'Signed', value: '$signedCount'),
       ],
     );
   }
