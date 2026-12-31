@@ -5,7 +5,9 @@ import '../models/reading_history_entry.dart';
 import '../models/rental_library_entry.dart';
 import '../services/reading_history_storage.dart';
 import '../services/rental_library_storage.dart';
+import '../utils/formatters.dart';
 import '../widgets/library_entry_detail_dialog.dart';
+import '../widgets/summary_cards.dart';
 import 'rental_library_screen.dart';
 
 enum _HistoryKindFilter { all, faq, guide }
@@ -125,15 +127,6 @@ class _ReadingHistoryScreenState extends State<ReadingHistoryScreen> {
     }).toList();
   }
 
-  String _formatDateTime(DateTime date) {
-    final y = date.year.toString().padLeft(4, '0');
-    final m = date.month.toString().padLeft(2, '0');
-    final d = date.day.toString().padLeft(2, '0');
-    final hh = date.hour.toString().padLeft(2, '0');
-    final mm = date.minute.toString().padLeft(2, '0');
-    return '$y-$m-$d $hh:$mm';
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -208,43 +201,22 @@ class _ReadingHistoryScreenState extends State<ReadingHistoryScreen> {
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
                     children: [
-                      Card(
+                      SummaryMetricsCard(
                         key: const Key('reading_history_summary_card'),
-                        color: colors.primaryContainer,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 16,
-                            horizontal: 12,
+                        metrics: [
+                          MetricStatItem(
+                            label: 'Topics Viewed',
+                            value: '${recentTopics.length}',
                           ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: _HistoryStatColumn(
-                                  label: 'Topics Viewed',
-                                  value: '${recentTopics.length}',
-                                  color: colors.onPrimaryContainer,
-                                  textTheme: textTheme,
-                                ),
-                              ),
-                              Expanded(
-                                child: _HistoryStatColumn(
-                                  label: 'Articles Read',
-                                  value: '${_history.length}',
-                                  color: colors.onPrimaryContainer,
-                                  textTheme: textTheme,
-                                ),
-                              ),
-                              Expanded(
-                                child: _HistoryStatColumn(
-                                  label: 'Total Opens',
-                                  value: '$totalViews',
-                                  color: colors.onPrimaryContainer,
-                                  textTheme: textTheme,
-                                ),
-                              ),
-                            ],
+                          MetricStatItem(
+                            label: 'Articles Read',
+                            value: '${_history.length}',
                           ),
-                        ),
+                          MetricStatItem(
+                            label: 'Total Opens',
+                            value: '$totalViews',
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 16),
                       Text(
@@ -355,7 +327,7 @@ class _ReadingHistoryScreenState extends State<ReadingHistoryScreen> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Read ${item.viewCount} time(s) · ${_formatDateTime(item.viewedAt)}',
+                                  'Read ${item.viewCount} time(s) · ${formatDateTimeShort(item.viewedAt)}',
                                   style: textTheme.bodySmall?.copyWith(
                                     color: colors.onSurfaceVariant,
                                   ),
@@ -378,41 +350,6 @@ class _ReadingHistoryScreenState extends State<ReadingHistoryScreen> {
                     ],
                   ),
       ),
-    );
-  }
-}
-
-class _HistoryStatColumn extends StatelessWidget {
-  const _HistoryStatColumn({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.textTheme,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: color,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: textTheme.labelMedium?.copyWith(color: color),
-          textAlign: TextAlign.center,
-        ),
-      ],
     );
   }
 }
