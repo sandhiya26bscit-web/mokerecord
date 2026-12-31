@@ -12,6 +12,7 @@ import 'language_settings_screen.dart';
 import 'learning_recommendations_screen.dart';
 import 'payment_calendar_screen.dart';
 import 'pdf_export_screen.dart';
+import 'privacy_settings_screen.dart';
 import 'property_comparison_screen.dart';
 import 'reading_history_screen.dart';
 import 'rental_budget_screen.dart';
@@ -56,6 +57,16 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              IconButton(
+                key: const Key('dashboard_privacy_button'),
+                tooltip: strings.privacySecurityTitle,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PrivacySettingsScreen(),
+                  ),
+                ),
+                icon: const Icon(Icons.lock_outline),
               ),
               IconButton(
                 key: const Key('dashboard_language_button'),
@@ -407,6 +418,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const LearningRecommendationsScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_privacy_tile'),
+              leading: Icon(Icons.lock_outline, color: colors.primary),
+              title: Text(strings.privacySecurityTitle),
+              subtitle: Text(strings.privacySecuritySubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PrivacySettingsScreen(),
                 ),
               ),
             ),

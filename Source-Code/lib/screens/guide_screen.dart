@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import 'emergency_safety_screen.dart';
 import 'language_settings_screen.dart';
 import 'learning_recommendations_screen.dart';
+import 'privacy_settings_screen.dart';
 import 'reading_history_screen.dart';
 import 'rental_library_screen.dart';
 import 'tenant_feedback_screen.dart';
@@ -113,6 +114,21 @@ class GuideScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const LearningRecommendationsScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('guide_privacy_tile'),
+              leading: Icon(Icons.lock_outline, color: colors.primary),
+              title: Text(strings.privacySecurityTitle),
+              subtitle: Text(strings.privacySecuritySubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PrivacySettingsScreen(),
                 ),
               ),
             ),

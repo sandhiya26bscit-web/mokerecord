@@ -157,6 +157,8 @@ class AppStrings {
     required this.readingHistorySubtitle,
     required this.recommendationsTitle,
     required this.recommendationsSubtitle,
+    required this.privacySecurityTitle,
+    required this.privacySecuritySubtitle,
   });
 
   final AppLanguage language;
@@ -228,6 +230,8 @@ class AppStrings {
   final String readingHistorySubtitle;
   final String recommendationsTitle;
   final String recommendationsSubtitle;
+  final String privacySecurityTitle;
+  final String privacySecuritySubtitle;
 
   static AppStrings of(BuildContext context) {
     final controller = AppLanguageScope.maybeOf(context);
@@ -312,6 +316,9 @@ class AppStrings {
     recommendationsTitle: 'Personalized learning picks',
     recommendationsSubtitle:
         'Tailored guides & FAQs from your topics and rental activity',
+    privacySecurityTitle: 'App lock & privacy',
+    privacySecuritySubtitle:
+        'Configure biometric/PIN lock, timeout, and privacy controls',
   );
 
   static const tamil = AppStrings._(
@@ -386,6 +393,9 @@ class AppStrings {
     recommendationsTitle: 'தனிப்பயனாக்கப்பட்ட கற்றல் பரிந்துரைகள்',
     recommendationsSubtitle:
         'உங்கள் தலைப்புகள் & செயல்பாட்டின் அடிப்படையில் வழிகாட்டிகள்',
+    privacySecurityTitle: 'செயலி பூட்டு & தனியுரிமை',
+    privacySecuritySubtitle:
+        'பயோமெட்ரிக்/PIN பூட்டு மற்றும் தனியுரிமை அமைப்புகள்',
   );
 
   static const hindi = AppStrings._(
@@ -460,5 +470,8 @@ class AppStrings {
     recommendationsTitle: 'व्यक्तिगत शिक्षण सुझाव',
     recommendationsSubtitle:
         'आपके पसंदीदा विषयों और गतिविधि के आधार पर गाइड व FAQ',
+    privacySecurityTitle: 'ऐप लॉक और गोपनीयता',
+    privacySecuritySubtitle:
+        'बायोमेट्रिक/पिन लॉक, ऑटो-लॉक और गोपनीयता नियंत्रण सेट करें',
   );
 }

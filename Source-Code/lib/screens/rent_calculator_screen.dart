@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/rent_calculation.dart';
+import '../services/privacy_security_service.dart';
 import 'agreement_checklist_screen.dart';
 import 'agreements_screen.dart';
 import 'complaints_screen.dart';
@@ -232,7 +233,11 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     );
   }
 
-  String _formatAmount(double value) => '₹${value.toStringAsFixed(2)}';
+  String _formatAmount(double value) {
+    final hide =
+        PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false;
+    return hide ? '₹••••' : '₹${value.toStringAsFixed(2)}';
+  }
 
   @override
   Widget build(BuildContext context) {
