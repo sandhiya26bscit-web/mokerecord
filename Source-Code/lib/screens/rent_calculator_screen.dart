@@ -6,6 +6,7 @@ import 'agreements_screen.dart';
 import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
 import 'inspection_reports_screen.dart';
+import 'payment_calendar_screen.dart';
 import 'rental_budget_screen.dart';
 import 'repairs_screen.dart';
 import 'shared_expenses_screen.dart';
@@ -146,6 +147,14 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const AgreementChecklistScreen(),
+      ),
+    );
+  }
+
+  void _openPaymentCalendar() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const PaymentCalendarScreen(),
       ),
     );
   }
@@ -411,6 +420,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('Verify clauses and capture signature'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openChecklist,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('payments_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.calendar_month_outlined),
+                title: const Text('Payment calendar & reminders'),
+                subtitle: const Text('Schedule due dates and reminders'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openPaymentCalendar,
               ),
             ),
           ],
