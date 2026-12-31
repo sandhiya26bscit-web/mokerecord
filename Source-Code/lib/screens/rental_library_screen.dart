@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/reading_history_entry.dart';
 import '../models/rental_library_entry.dart';
+import '../services/reading_history_storage.dart';
 import '../services/rental_library_storage.dart';
+import '../widgets/library_entry_detail_dialog.dart';
+import 'reading_history_screen.dart';
 
 enum _LibraryFilter { all, faq, guide, bookmarked }
 
@@ -9,9 +13,11 @@ class RentalLibraryScreen extends StatefulWidget {
   const RentalLibraryScreen({
     super.key,
     this.storage = const RentalLibraryStorage(),
+    this.readingHistoryStorage = const ReadingHistoryStorage(),
   });
 
   final RentalLibraryStorage storage;
+  final ReadingHistoryStorage readingHistoryStorage;
 
   @override
   State<RentalLibraryScreen> createState() => _RentalLibraryScreenState();
@@ -20,6 +26,7 @@ class RentalLibraryScreen extends StatefulWidget {
 class _RentalLibraryScreenState extends State<RentalLibraryScreen> {
   final _searchController = TextEditingController();
   List<RentalLibraryEntry> _customEntries = [];
+  List<ReadingHistoryEntry> _readingHistory = [];
   Set<String> _bookmarks = {};
   bool _loading = true;
   _LibraryFilter _filter = _LibraryFilter.all;
@@ -41,10 +48,12 @@ class _RentalLibraryScreenState extends State<RentalLibraryScreen> {
   Future<void> _load() async {
     final custom = await widget.storage.loadCustomEntries();
     final bookmarks = await widget.storage.loadBookmarks();
+    final history = await widget.readingHistoryStorage.loadHistory();
     if (!mounted) return;
     setState(() {
       _customEntries = custom;
       _bookmarks = bookmarks;
+      _readingHistory = history;
       _loading = false;
     });
   }
@@ -88,11 +97,27 @@ class _RentalLibraryScreenState extends State<RentalLibraryScreen> {
     await widget.storage.saveBookmarks(nextBookmarks);
   }
 
-  void _openEntry(RentalLibraryEntry entry) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => _LibraryEntryDetailDialog(entry: entry),
+  Future<void> _openEntry(RentalLibraryEntry entry) async {
+    final updated = await widget.readingHistoryStorage.recordView(entry);
+    if (mounted) {
+      setState(() => _readingHistory = updated);
+      await showDialog<void>(
+        context: context,
+        builder: (_) => LibraryEntryDetailDialog(entry: entry),
+      );
+    }
+  }
+
+  Future<void> _openReadingHistory() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ReadingHistoryScreen(
+          storage: widget.readingHistoryStorage,
+          libraryStorage: widget.storage,
+        ),
+      ),
     );
+    await _load();
   }
 
   List<RentalLibraryEntry> _visibleEntries() {
@@ -131,6 +156,14 @@ class _RentalLibraryScreenState extends State<RentalLibraryScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Rental Library'),
+        actions: [
+          IconButton(
+            key: const Key('library_open_history_button'),
+            tooltip: 'Reading History',
+            onPressed: _openReadingHistory,
+            icon: const Icon(Icons.history_edu_outlined),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('add_library_entry_fab'),
@@ -238,6 +271,18 @@ class _RentalLibraryScreenState extends State<RentalLibraryScreen> {
                       ],
                     ),
                   ),
+                  if (_readingHistory.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    _RecentlyViewedTopicsCard(
+                      history: _readingHistory,
+                      selectedTopic: _selectedTopic,
+                      onSelectTopic: (topic) => setState(
+                        () => _selectedTopic =
+                            _selectedTopic == topic ? null : topic,
+                      ),
+                      onOpenAllHistory: _openReadingHistory,
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   if (visible.isEmpty)
                     Card(
@@ -486,61 +531,73 @@ class _LibraryEntryCard extends StatelessWidget {
   }
 }
 
-class _LibraryEntryDetailDialog extends StatelessWidget {
-  const _LibraryEntryDetailDialog({required this.entry});
+class _RecentlyViewedTopicsCard extends StatelessWidget {
+  const _RecentlyViewedTopicsCard({
+    required this.history,
+    required this.selectedTopic,
+    required this.onSelectTopic,
+    required this.onOpenAllHistory,
+  });
 
-  final RentalLibraryEntry entry;
+  final List<ReadingHistoryEntry> history;
+  final LibraryTopic? selectedTopic;
+  final ValueChanged<LibraryTopic> onSelectTopic;
+  final VoidCallback onOpenAllHistory;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final topics = ReadingHistoryStorage.extractRecentTopics(history);
+    final latest = history.first;
 
-    return AlertDialog(
-      key: const Key('library_detail_dialog'),
-      title: Text(entry.title),
-      content: SingleChildScrollView(
+    return Card(
+      key: const Key('library_recently_viewed_section'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Wrap(
-              spacing: 8,
+            Row(
               children: [
-                Chip(
-                  label: Text(entry.kind.label),
-                  visualDensity: VisualDensity.compact,
+                Expanded(
+                  child: Text(
+                    'Recently Viewed Topics',
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-                Chip(
-                  label: Text(entry.topic.label),
-                  visualDensity: VisualDensity.compact,
+                TextButton(
+                  key: const Key('library_view_full_history_button'),
+                  onPressed: onOpenAllHistory,
+                  child: Text('History (${history.length})'),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Text(entry.content, style: textTheme.bodyMedium),
-            if (entry.tags.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final tag in entry.tags)
-                    Chip(
-                      label: Text('#$tag'),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                ],
-              ),
-            ],
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final topic in topics)
+                  ChoiceChip(
+                    key: Key('recent_topic_chip_${topic.name}'),
+                    label: Text(topic.label),
+                    selected: selectedTopic == topic,
+                    onSelected: (_) => onSelectTopic(topic),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Last read: ${latest.title}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodySmall,
+            ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
-        ),
-      ],
     );
   }
 }

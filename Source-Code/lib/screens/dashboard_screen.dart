@@ -12,6 +12,7 @@ import 'language_settings_screen.dart';
 import 'payment_calendar_screen.dart';
 import 'pdf_export_screen.dart';
 import 'property_comparison_screen.dart';
+import 'reading_history_screen.dart';
 import 'rental_budget_screen.dart';
 import 'rental_library_screen.dart';
 import 'rental_timeline_screen.dart';
@@ -375,6 +376,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const LanguageSettingsScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_reading_history_tile'),
+              leading: Icon(Icons.auto_stories_outlined, color: colors.primary),
+              title: Text(strings.readingHistoryTitle),
+              subtitle: Text(strings.readingHistorySubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ReadingHistoryScreen(),
                 ),
               ),
             ),

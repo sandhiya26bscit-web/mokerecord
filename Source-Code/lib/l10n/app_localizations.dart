@@ -153,6 +153,8 @@ class AppStrings {
     required this.languageSubtitle,
     required this.chooseLanguageHint,
     required this.previewSampleLabel,
+    required this.readingHistoryTitle,
+    required this.readingHistorySubtitle,
   });
 
   final AppLanguage language;
@@ -220,6 +222,8 @@ class AppStrings {
   final String languageSubtitle;
   final String chooseLanguageHint;
   final String previewSampleLabel;
+  final String readingHistoryTitle;
+  final String readingHistorySubtitle;
 
   static AppStrings of(BuildContext context) {
     final controller = AppLanguageScope.maybeOf(context);
@@ -299,6 +303,8 @@ class AppStrings {
     languageSubtitle: 'Choose English, Tamil, or Hindi',
     chooseLanguageHint: 'Select your preferred app language',
     previewSampleLabel: 'Live Preview',
+    readingHistoryTitle: 'Recently viewed & reading history',
+    readingHistorySubtitle: 'Revisit recently viewed topics, FAQs, and guides',
   );
 
   static const tamil = AppStrings._(
@@ -368,6 +374,8 @@ class AppStrings {
     languageSubtitle: 'தமிழ், English அல்லது हिन्दी தேர்வு செய்யவும்',
     chooseLanguageHint: 'உங்கள் விருப்பமான மொழியைத் தேர்ந்தெடுக்கவும்',
     previewSampleLabel: 'நேரடி முன்னோட்டம்',
+    readingHistoryTitle: 'சமீபத்தில் பார்த்தவை & வாசிப்பு வரலாறு',
+    readingHistorySubtitle: 'சமீபத்தில் படித்த தலைப்புகள் மற்றும் வழிகாட்டிகள்',
   );
 
   static const hindi = AppStrings._(
@@ -437,5 +445,7 @@ class AppStrings {
     languageSubtitle: 'English, தமிழ் या हिन्दी चुनें',
     chooseLanguageHint: 'अपनी पसंदीदा ऐप भाषा चुनें',
     previewSampleLabel: 'लाइव पूर्वावलोकन',
+    readingHistoryTitle: 'हाल ही में देखे गए विषय और पठन इतिहास',
+    readingHistorySubtitle: 'हाल ही में पढ़े गए विषय, FAQ और गाइड देखें',
   );
 }
