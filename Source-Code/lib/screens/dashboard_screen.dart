@@ -5,6 +5,7 @@ import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
 import 'inspection_reports_screen.dart';
 import 'rental_budget_screen.dart';
+import 'repairs_screen.dart';
 import 'shared_expenses_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -134,6 +135,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const ComplaintsScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_repairs_tile'),
+              leading: Icon(Icons.build_outlined, color: colors.primary),
+              title: const Text('Repairs & pending tasks'),
+              subtitle: const Text('Log repair costs and upcoming fixes'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const RepairsScreen(),
                 ),
               ),
             ),

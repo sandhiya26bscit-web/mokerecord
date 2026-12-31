@@ -6,6 +6,7 @@ import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
 import 'inspection_reports_screen.dart';
 import 'rental_budget_screen.dart';
+import 'repairs_screen.dart';
 import 'shared_expenses_screen.dart';
 
 class RentCalculatorScreen extends StatefulWidget {
@@ -128,6 +129,14 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const ComplaintsScreen(),
+      ),
+    );
+  }
+
+  void _openRepairs() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const RepairsScreen(),
       ),
     );
   }
@@ -371,6 +380,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('Submit issues and track resolution status'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openComplaints,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('repairs_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.build_outlined),
+                title: const Text('Repairs & pending tasks'),
+                subtitle: const Text('Track repair costs and pending fixes'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openRepairs,
               ),
             ),
           ],
