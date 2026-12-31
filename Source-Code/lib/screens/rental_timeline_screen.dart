@@ -2,7 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/rental_agreement.dart';
 import '../models/timeline_event.dart';
+import '../services/privacy_security_service.dart';
 import '../services/timeline_storage.dart';
+import '../utils/formatters.dart' show formatCurrency;
+import '../widgets/summary_cards.dart';
+import 'expense_analytics_screen.dart';
+import 'pdf_export_screen.dart';
 
 enum _TimelineTypeFilter { all, payments, activities }
 
@@ -102,6 +107,26 @@ class _RentalTimelineScreenState extends State<RentalTimelineScreen> {
       appBar: AppBar(
         title: const Text('Rental Timeline'),
         actions: [
+          IconButton(
+            key: const Key('timeline_open_analytics_button'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ExpenseAnalyticsScreen(),
+              ),
+            ),
+            tooltip: 'Expense Analytics',
+            icon: const Icon(Icons.bar_chart_outlined),
+          ),
+          IconButton(
+            key: const Key('timeline_open_pdf_button'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const PdfExportScreen(),
+              ),
+            ),
+            tooltip: 'Export PDF',
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+          ),
           IconButton(
             key: const Key('timeline_refresh_button'),
             onPressed: _load,
@@ -272,74 +297,12 @@ class _TimelineSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
+    return SummaryMetricsCard(
       key: const Key('timeline_summary_card'),
-      color: colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: _TimelineStat(
-                label: 'Total Events',
-                value: '$totalCount',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _TimelineStat(
-                label: 'Payments',
-                value: '$paymentCount',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _TimelineStat(
-                label: 'Activities',
-                value: '$activityCount',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TimelineStat extends StatelessWidget {
-  const _TimelineStat({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.textTheme,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: color,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(label, style: textTheme.labelMedium?.copyWith(color: color)),
+      metrics: [
+        MetricStatItem(label: 'Total Events', value: '$totalCount'),
+        MetricStatItem(label: 'Payments', value: '$paymentCount'),
+        MetricStatItem(label: 'Activities', value: '$activityCount'),
       ],
     );
   }
@@ -425,7 +388,14 @@ class _TimelineRow extends StatelessWidget {
                           if (event.amount != null) ...[
                             const SizedBox(width: 8),
                             Text(
-                              '₹${event.amount!.toStringAsFixed(0)}',
+                              formatCurrency(
+                                event.amount!,
+                                mask: PrivacyScope.maybeOf(context)
+                                        ?.settings
+                                        .hideSensitiveBalances ??
+                                    false,
+                                decimals: 0,
+                              ),
                               style: textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.w800,
                                 color: colors.primary,
