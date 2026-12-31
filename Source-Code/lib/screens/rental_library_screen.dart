@@ -5,6 +5,7 @@ import '../models/rental_library_entry.dart';
 import '../services/reading_history_storage.dart';
 import '../services/rental_library_storage.dart';
 import '../widgets/library_entry_detail_dialog.dart';
+import '../widgets/summary_cards.dart';
 import 'learning_recommendations_screen.dart';
 import 'reading_history_screen.dart';
 
@@ -364,74 +365,12 @@ class _LibrarySummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
+    return SummaryMetricsCard(
       key: const Key('library_summary_card'),
-      color: colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: _LibraryStatColumn(
-                label: 'FAQs',
-                value: '$faqCount',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _LibraryStatColumn(
-                label: 'Guides',
-                value: '$guideCount',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _LibraryStatColumn(
-                label: 'Saved',
-                value: '$savedCount',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LibraryStatColumn extends StatelessWidget {
-  const _LibraryStatColumn({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.textTheme,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: color,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(label, style: textTheme.labelMedium?.copyWith(color: color)),
+      metrics: [
+        MetricStatItem(label: 'FAQs', value: '$faqCount'),
+        MetricStatItem(label: 'Guides', value: '$guideCount'),
+        MetricStatItem(label: 'Saved', value: '$savedCount'),
       ],
     );
   }
