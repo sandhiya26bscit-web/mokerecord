@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import 'emergency_safety_screen.dart';
 import 'language_settings_screen.dart';
+import 'learning_recommendations_screen.dart';
 import 'reading_history_screen.dart';
 import 'rental_library_screen.dart';
 import 'tenant_feedback_screen.dart';
@@ -97,6 +98,21 @@ class GuideScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const ReadingHistoryScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('guide_recommendations_tile'),
+              leading: Icon(Icons.auto_awesome_outlined, color: colors.primary),
+              title: Text(strings.recommendationsTitle),
+              subtitle: Text(strings.recommendationsSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const LearningRecommendationsScreen(),
                 ),
               ),
             ),

@@ -155,6 +155,8 @@ class AppStrings {
     required this.previewSampleLabel,
     required this.readingHistoryTitle,
     required this.readingHistorySubtitle,
+    required this.recommendationsTitle,
+    required this.recommendationsSubtitle,
   });
 
   final AppLanguage language;
@@ -224,6 +226,8 @@ class AppStrings {
   final String previewSampleLabel;
   final String readingHistoryTitle;
   final String readingHistorySubtitle;
+  final String recommendationsTitle;
+  final String recommendationsSubtitle;
 
   static AppStrings of(BuildContext context) {
     final controller = AppLanguageScope.maybeOf(context);
@@ -305,6 +309,9 @@ class AppStrings {
     previewSampleLabel: 'Live Preview',
     readingHistoryTitle: 'Recently viewed & reading history',
     readingHistorySubtitle: 'Revisit recently viewed topics, FAQs, and guides',
+    recommendationsTitle: 'Personalized learning picks',
+    recommendationsSubtitle:
+        'Tailored guides & FAQs from your topics and rental activity',
   );
 
   static const tamil = AppStrings._(
@@ -376,6 +383,9 @@ class AppStrings {
     previewSampleLabel: 'நேரடி முன்னோட்டம்',
     readingHistoryTitle: 'சமீபத்தில் பார்த்தவை & வாசிப்பு வரலாறு',
     readingHistorySubtitle: 'சமீபத்தில் படித்த தலைப்புகள் மற்றும் வழிகாட்டிகள்',
+    recommendationsTitle: 'தனிப்பயனாக்கப்பட்ட கற்றல் பரிந்துரைகள்',
+    recommendationsSubtitle:
+        'உங்கள் தலைப்புகள் & செயல்பாட்டின் அடிப்படையில் வழிகாட்டிகள்',
   );
 
   static const hindi = AppStrings._(
@@ -447,5 +457,8 @@ class AppStrings {
     previewSampleLabel: 'लाइव पूर्वावलोकन',
     readingHistoryTitle: 'हाल ही में देखे गए विषय और पठन इतिहास',
     readingHistorySubtitle: 'हाल ही में पढ़े गए विषय, FAQ और गाइड देखें',
+    recommendationsTitle: 'व्यक्तिगत शिक्षण सुझाव',
+    recommendationsSubtitle:
+        'आपके पसंदीदा विषयों और गतिविधि के आधार पर गाइड व FAQ',
   );
 }

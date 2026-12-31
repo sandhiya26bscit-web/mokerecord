@@ -9,6 +9,7 @@ import 'emergency_safety_screen.dart';
 import 'expense_analytics_screen.dart';
 import 'inspection_reports_screen.dart';
 import 'language_settings_screen.dart';
+import 'learning_recommendations_screen.dart';
 import 'payment_calendar_screen.dart';
 import 'pdf_export_screen.dart';
 import 'property_comparison_screen.dart';
@@ -391,6 +392,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const ReadingHistoryScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_recommendations_tile'),
+              leading: Icon(Icons.auto_awesome_outlined, color: colors.primary),
+              title: Text(strings.recommendationsTitle),
+              subtitle: Text(strings.recommendationsSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const LearningRecommendationsScreen(),
                 ),
               ),
             ),

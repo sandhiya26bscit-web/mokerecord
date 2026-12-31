@@ -5,6 +5,7 @@ import '../models/rental_library_entry.dart';
 import '../services/reading_history_storage.dart';
 import '../services/rental_library_storage.dart';
 import '../widgets/library_entry_detail_dialog.dart';
+import 'learning_recommendations_screen.dart';
 import 'reading_history_screen.dart';
 
 enum _LibraryFilter { all, faq, guide, bookmarked }
@@ -120,6 +121,15 @@ class _RentalLibraryScreenState extends State<RentalLibraryScreen> {
     await _load();
   }
 
+  Future<void> _openRecommendations() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const LearningRecommendationsScreen(),
+      ),
+    );
+    await _load();
+  }
+
   List<RentalLibraryEntry> _visibleEntries() {
     return _allEntries.where((entry) {
       switch (_filter) {
@@ -157,6 +167,12 @@ class _RentalLibraryScreenState extends State<RentalLibraryScreen> {
       appBar: AppBar(
         title: const Text('Rental Library'),
         actions: [
+          IconButton(
+            key: const Key('library_open_recommendations_button'),
+            tooltip: 'Personalized Learning Picks',
+            onPressed: _openRecommendations,
+            icon: const Icon(Icons.auto_awesome_outlined),
+          ),
           IconButton(
             key: const Key('library_open_history_button'),
             tooltip: 'Reading History',
