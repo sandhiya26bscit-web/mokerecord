@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/rent_calculation.dart';
 import '../services/privacy_security_service.dart';
+import '../utils/formatters.dart';
 import 'agreement_checklist_screen.dart';
 import 'agreements_screen.dart';
 import 'backup_restore_screen.dart';
@@ -241,7 +243,20 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
   String _formatAmount(double value) {
     final hide =
         PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false;
-    return hide ? '₹••••' : '₹${value.toStringAsFixed(2)}';
+    return formatCurrency(value, mask: hide);
+  }
+
+  Future<void> _copySummary(RentCalculation result) async {
+    final summary =
+        'Rent (${result.months} mo): ${formatCurrency(result.rentSubtotal)}, '
+        'Advance: ${formatCurrency(result.advance)}, '
+        'Fees: ${formatCurrency(result.fees)}, '
+        'Total: ${formatCurrency(result.total)}';
+    await Clipboard.setData(ClipboardData(text: summary));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Rent summary copied')),
+    );
   }
 
   @override
@@ -364,12 +379,25 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        strings.costSummary,
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: colors.onPrimaryContainer,
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              strings.costSummary,
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: colors.onPrimaryContainer,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            key: const Key('rent_copy_summary_button'),
+                            tooltip: 'Copy summary',
+                            onPressed: () => _copySummary(result),
+                            color: colors.onPrimaryContainer,
+                            icon: const Icon(Icons.copy_outlined, size: 18),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 12),
                       _SummaryRow(

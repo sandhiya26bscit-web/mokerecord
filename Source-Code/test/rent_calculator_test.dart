@@ -94,6 +94,11 @@ void main() {
       expect(find.text('Advance'), findsNWidgets(2)); // field label + summary row
       expect(find.text('Fees'), findsNWidgets(2)); // field label + summary row
       expect(find.text('₹62500.00'), findsOneWidget);
+      expect(find.byKey(const Key('rent_copy_summary_button')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('rent_reset_button')));
+      await tester.pump();
+      expect(find.byKey(const Key('rent_result_card')), findsNothing);
     });
 
     testWidgets('shows validation errors for invalid input', (tester) async {
