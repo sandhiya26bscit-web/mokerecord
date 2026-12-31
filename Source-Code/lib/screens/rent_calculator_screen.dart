@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/rent_calculation.dart';
 import 'agreements_screen.dart';
+import 'document_vault_screen.dart';
 
 class RentCalculatorScreen extends StatefulWidget {
   const RentCalculatorScreen({super.key});
@@ -86,6 +87,12 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
   void _openAgreements() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const AgreementsScreen()),
+    );
+  }
+
+  void _openVault() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const DocumentVaultScreen()),
     );
   }
 
@@ -273,6 +280,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('Track lease end dates and renewal reminders'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openAgreements,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('vault_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.folder_copy_outlined),
+                title: const Text('Document vault'),
+                subtitle: const Text('Store agreements, receipts, and photos'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openVault,
               ),
             ),
           ],

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/rental_agreement.dart';
 import '../services/agreement_storage.dart';
+import 'document_vault_screen.dart';
 
 enum _AgreementFilter { all, alerts, active }
 
@@ -117,6 +118,18 @@ class _AgreementsScreenState extends State<AgreementsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Agreements & Alerts'),
+        actions: [
+          IconButton(
+            key: const Key('agreements_open_vault_button'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const DocumentVaultScreen(),
+              ),
+            ),
+            tooltip: 'Document Vault',
+            icon: const Icon(Icons.folder_copy_outlined),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('add_agreement_fab'),

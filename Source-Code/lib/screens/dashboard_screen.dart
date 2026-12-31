@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'agreements_screen.dart';
+import 'document_vault_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key, required this.onCalculate});
@@ -51,6 +52,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const AgreementsScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_vault_tile'),
+              leading: Icon(Icons.folder_copy_outlined, color: colors.primary),
+              title: const Text('Document vault'),
+              subtitle: const Text('Store agreements, rent receipts, and photos'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const DocumentVaultScreen(),
                 ),
               ),
             ),
