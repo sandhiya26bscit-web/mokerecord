@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../models/complaint_ticket.dart';
 import '../models/rental_agreement.dart';
 import '../services/complaint_storage.dart';
+import '../widgets/summary_cards.dart';
+import 'emergency_safety_screen.dart';
+import 'repairs_screen.dart';
 
 class ComplaintsScreen extends StatefulWidget {
   const ComplaintsScreen({
@@ -95,6 +98,28 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Complaints & Tracking'),
+        actions: [
+          IconButton(
+            key: const Key('complaints_open_repairs_button'),
+            tooltip: 'Repairs & Pending Tasks',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const RepairsScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.build_outlined),
+          ),
+          IconButton(
+            key: const Key('complaints_open_safety_button'),
+            tooltip: 'Emergency Contacts',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const EmergencySafetyScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.shield_outlined),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('add_complaint_fab'),
@@ -208,74 +233,12 @@ class _ComplaintsSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
+    return SummaryMetricsCard(
       key: const Key('complaints_summary_card'),
-      color: colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: _StatusCountColumn(
-                label: 'Submitted',
-                count: submitted,
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _StatusCountColumn(
-                label: 'In Progress',
-                count: inProgress,
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _StatusCountColumn(
-                label: 'Resolved',
-                count: resolved,
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StatusCountColumn extends StatelessWidget {
-  const _StatusCountColumn({
-    required this.label,
-    required this.count,
-    required this.color,
-    required this.textTheme,
-  });
-
-  final String label;
-  final int count;
-  final Color color;
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          '$count',
-          style: textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: color,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(label, style: textTheme.labelMedium?.copyWith(color: color)),
+      metrics: [
+        MetricStatItem(label: 'Submitted', value: '$submitted'),
+        MetricStatItem(label: 'In Progress', value: '$inProgress'),
+        MetricStatItem(label: 'Resolved', value: '$resolved'),
       ],
     );
   }
