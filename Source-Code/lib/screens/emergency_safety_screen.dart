@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/emergency_contact.dart';
 import '../services/emergency_safety_storage.dart';
+import '../widgets/summary_cards.dart';
+import 'rental_library_screen.dart';
 
 enum _SafetySection { contacts, guidance }
 
@@ -137,8 +139,6 @@ class _EmergencySafetyScreenState extends State<EmergencySafetyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final visibleContacts = _visibleContacts();
     final visibleGuidelines = _visibleGuidelines();
     final totalTips = SafetyGuideline.standardGuidelines.length;
@@ -151,6 +151,18 @@ class _EmergencySafetyScreenState extends State<EmergencySafetyScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Emergency & Safety'),
+        actions: [
+          IconButton(
+            key: const Key('safety_open_library_button'),
+            tooltip: 'Rental Library',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const RentalLibraryScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.menu_book_outlined),
+          ),
+        ],
       ),
       floatingActionButton: _section == _SafetySection.contacts
           ? FloatingActionButton.extended(
@@ -239,39 +251,26 @@ class _EmergencySafetyScreenState extends State<EmergencySafetyScreen> {
                     ),
                     const SizedBox(height: 16),
                     if (visibleContacts.isEmpty)
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.contact_phone_outlined,
-                                size: 40,
-                                color: colors.primary,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                _contacts.isEmpty
-                                    ? 'No personal contacts saved yet'
-                                    : 'No contacts match this filter',
-                                style: textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                _contacts.isEmpty
-                                    ? 'Save your landlord, plumber, electrician, building security, and trusted neighbor numbers.'
-                                    : 'Try clearing the search or choosing another role.',
-                                style: textTheme.bodyMedium?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
-                        ),
+                      EmptyStateCard(
+                        icon: Icons.contact_phone_outlined,
+                        title: _contacts.isEmpty
+                            ? 'No personal contacts saved yet'
+                            : 'No contacts match this filter',
+                        subtitle: _contacts.isEmpty
+                            ? 'Save your landlord, plumber, electrician, building security, and trusted neighbor numbers.'
+                            : 'Try clearing the search or choosing another role.',
+                        actionLabel: _contacts.isEmpty
+                            ? null
+                            : 'Clear Filter',
+                        onAction: _contacts.isEmpty
+                            ? null
+                            : () {
+                                _searchController.clear();
+                                setState(() {
+                                  _query = '';
+                                  _selectedRole = null;
+                                });
+                              },
                       )
                     else
                       for (final contact in visibleContacts) ...[
