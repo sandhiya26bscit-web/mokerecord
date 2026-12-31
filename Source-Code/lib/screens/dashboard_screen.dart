@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'agreements_screen.dart';
+
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key, required this.onCalculate});
 
@@ -36,6 +38,21 @@ class DashboardScreen extends StatelessWidget {
                   label: const Text('Start calculation'),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_agreements_tile'),
+              leading: Icon(Icons.event_note_outlined, color: colors.primary),
+              title: const Text('Agreement expiry & alerts'),
+              subtitle: const Text('Track lease end dates and renewal alerts'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AgreementsScreen(),
+                ),
+              ),
             ),
           ),
         ],

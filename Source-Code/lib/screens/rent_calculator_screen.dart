@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/rent_calculation.dart';
+import 'agreements_screen.dart';
 
 class RentCalculatorScreen extends StatefulWidget {
   const RentCalculatorScreen({super.key});
@@ -82,6 +83,12 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     setState(() => _result = null);
   }
 
+  void _openAgreements() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const AgreementsScreen()),
+    );
+  }
+
   String _formatAmount(double value) => '₹${value.toStringAsFixed(2)}';
 
   @override
@@ -94,6 +101,12 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
       appBar: AppBar(
         title: const Text('Rent Calculator'),
         actions: [
+          IconButton(
+            key: const Key('open_agreements_button'),
+            onPressed: _openAgreements,
+            tooltip: 'Agreements & Alerts',
+            icon: const Icon(Icons.event_note_outlined),
+          ),
           IconButton(
             key: const Key('rent_reset_button'),
             onPressed: _reset,
@@ -251,6 +264,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 ),
               ),
             ],
+            const SizedBox(height: 16),
+            Card(
+              key: const Key('agreements_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.notifications_active_outlined),
+                title: const Text('Agreement expiry & alerts'),
+                subtitle: const Text('Track lease end dates and renewal reminders'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openAgreements,
+              ),
+            ),
           ],
         ),
       ),
