@@ -18,6 +18,17 @@ enum VaultCategory {
   }
 }
 
+enum DocumentExpiryStatus {
+  noExpiry('No Expiry'),
+  active('Valid'),
+  expiringSoon('Renew Soon'),
+  expired('Expired');
+
+  const DocumentExpiryStatus(this.label);
+
+  final String label;
+}
+
 class VaultDocument {
   const VaultDocument({
     required this.id,
@@ -28,6 +39,8 @@ class VaultDocument {
     this.notes = '',
     this.imageBase64,
     required this.addedAt,
+    this.expiresAt,
+    this.renewReminderDays = 30,
   });
 
   final String id;
@@ -38,6 +51,49 @@ class VaultDocument {
   final String notes;
   final String? imageBase64;
   final DateTime addedAt;
+  final DateTime? expiresAt;
+  final int renewReminderDays;
+
+  static DateTime dateOnly(DateTime value) =>
+      DateTime(value.year, value.month, value.day);
+
+  int? daysUntilExpiry({DateTime? from}) {
+    if (expiresAt == null) return null;
+    final today = dateOnly(from ?? DateTime.now());
+    final expiry = dateOnly(expiresAt!);
+    return expiry.difference(today).inDays;
+  }
+
+  DocumentExpiryStatus expiryStatus({DateTime? from}) {
+    final remaining = daysUntilExpiry(from: from);
+    if (remaining == null) return DocumentExpiryStatus.noExpiry;
+    if (remaining < 0) return DocumentExpiryStatus.expired;
+    if (remaining <= renewReminderDays) {
+      return DocumentExpiryStatus.expiringSoon;
+    }
+    return DocumentExpiryStatus.active;
+  }
+
+  bool needsRenewalNotification({DateTime? from}) {
+    final status = expiryStatus(from: from);
+    return status == DocumentExpiryStatus.expired ||
+        status == DocumentExpiryStatus.expiringSoon;
+  }
+
+  String expiryLabel({DateTime? from}) {
+    final remaining = daysUntilExpiry(from: from);
+    if (remaining == null) return '';
+    if (remaining < 0) {
+      final overdue = -remaining;
+      return overdue == 1
+          ? 'Expired 1 day ago'
+          : 'Expired $overdue days ago';
+    }
+    if (remaining == 0) return 'Expires today';
+    if (remaining == 1) return 'Expires in 1 day';
+    if (remaining <= renewReminderDays) return 'Renew in $remaining days';
+    return 'Valid · $remaining days left';
+  }
 
   bool matchesQuery(String query) {
     final normalized = query.trim().toLowerCase();
@@ -57,6 +113,9 @@ class VaultDocument {
     String? notes,
     String? imageBase64,
     DateTime? addedAt,
+    DateTime? expiresAt,
+    bool clearExpiresAt = false,
+    int? renewReminderDays,
   }) {
     return VaultDocument(
       id: id ?? this.id,
@@ -67,6 +126,8 @@ class VaultDocument {
       notes: notes ?? this.notes,
       imageBase64: imageBase64 ?? this.imageBase64,
       addedAt: addedAt ?? this.addedAt,
+      expiresAt: clearExpiresAt ? null : (expiresAt ?? this.expiresAt),
+      renewReminderDays: renewReminderDays ?? this.renewReminderDays,
     );
   }
 
@@ -79,9 +140,12 @@ class VaultDocument {
         'notes': notes,
         if (imageBase64 != null) 'imageBase64': imageBase64,
         'addedAt': addedAt.toIso8601String(),
+        if (expiresAt != null) 'expiresAt': dateOnly(expiresAt!).toIso8601String(),
+        'renewReminderDays': renewReminderDays,
       };
 
   factory VaultDocument.fromJson(Map<String, dynamic> json) {
+    final rawExpiresAt = json['expiresAt'] as String?;
     return VaultDocument(
       id: json['id'] as String,
       title: json['title'] as String,
@@ -91,6 +155,8 @@ class VaultDocument {
       notes: (json['notes'] as String?) ?? '',
       imageBase64: json['imageBase64'] as String?,
       addedAt: DateTime.parse(json['addedAt'] as String),
+      expiresAt: rawExpiresAt != null ? DateTime.parse(rawExpiresAt) : null,
+      renewReminderDays: (json['renewReminderDays'] as num?)?.toInt() ?? 30,
     );
   }
 

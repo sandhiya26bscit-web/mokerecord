@@ -74,7 +74,7 @@ class DashboardScreen extends StatelessWidget {
               key: const Key('dashboard_vault_tile'),
               leading: Icon(Icons.folder_copy_outlined, color: colors.primary),
               title: const Text('Document vault'),
-              subtitle: const Text('Store agreements, rent receipts, and photos'),
+              subtitle: const Text('Store documents, track expiry & renewal alerts'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(

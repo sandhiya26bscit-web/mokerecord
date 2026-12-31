@@ -194,16 +194,36 @@ class TimelineStorage {
     }
 
     for (final doc in await vaultStorage.loadDocuments()) {
+      final expiryLabel = doc.expiryLabel(from: now);
+      final needsRenewal = doc.needsRenewalNotification(from: now);
       events.add(
         TimelineEvent(
           id: 'doc_${doc.id}',
           title: doc.title,
-          subtitle: '${doc.category.singularLabel}${doc.fileName.isNotEmpty ? ' · ${doc.fileName}' : ''}',
+          subtitle: [
+            doc.category.singularLabel,
+            if (doc.fileName.isNotEmpty) doc.fileName,
+            if (expiryLabel.isNotEmpty) expiryLabel,
+          ].join(' · '),
           category: TimelineCategory.document,
           occurredAt: doc.addedAt,
-          statusLabel: 'Archived',
+          statusLabel: needsRenewal
+              ? doc.expiryStatus(from: now).label
+              : 'Archived',
         ),
       );
+      if (doc.expiresAt != null && needsRenewal) {
+        events.add(
+          TimelineEvent(
+            id: 'doc_exp_${doc.id}',
+            title: '${doc.title} Renewal Due',
+            subtitle: '${doc.category.singularLabel} · $expiryLabel',
+            category: TimelineCategory.document,
+            occurredAt: doc.expiresAt!,
+            statusLabel: doc.expiryStatus(from: now).label,
+          ),
+        );
+      }
     }
 
     events.sort((a, b) => b.occurredAt.compareTo(a.occurredAt));

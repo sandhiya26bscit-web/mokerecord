@@ -26,6 +26,7 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
   List<VaultDocument> _documents = [];
   bool _loading = true;
   VaultCategory? _selectedCategory;
+  bool _onlyRenewalAlerts = false;
   String _query = '';
 
   DateTime get _now => (widget.clock ?? DateTime.now)();
@@ -72,6 +73,18 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
     await _persist([..._documents, created]);
   }
 
+  Future<void> _renewDocument(VaultDocument document) async {
+    final renewed = await showDialog<VaultDocument>(
+      context: context,
+      builder: (_) => _RenewDocumentDialog(document: document, now: _now),
+    );
+    if (renewed == null) return;
+    final next = _documents
+        .map((item) => item.id == document.id ? renewed : item)
+        .toList();
+    await _persist(next);
+  }
+
   Future<void> _deleteDocument(VaultDocument document) async {
     final updated =
         _documents.where((item) => item.id != document.id).toList();
@@ -81,7 +94,10 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
   void _openDocumentDetails(VaultDocument document) {
     showDialog<void>(
       context: context,
-      builder: (_) => _VaultDocumentDetailDialog(document: document),
+      builder: (_) => _VaultDocumentDetailDialog(
+        document: document,
+        today: _now,
+      ),
     );
   }
 
@@ -89,7 +105,11 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
       _documents.where((doc) => doc.category == category).length;
 
   List<VaultDocument> _visibleDocuments() {
+    final now = _now;
     return _documents.where((doc) {
+      if (_onlyRenewalAlerts && !doc.needsRenewalNotification(from: now)) {
+        return false;
+      }
       if (_selectedCategory != null && doc.category != _selectedCategory) {
         return false;
       }
@@ -101,7 +121,19 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final now = _now;
     final visible = _visibleDocuments();
+
+    final expiredCount = _documents
+        .where((d) => d.expiryStatus(from: now) == DocumentExpiryStatus.expired)
+        .length;
+    final expiringSoonCount = _documents
+        .where(
+          (d) =>
+              d.expiryStatus(from: now) == DocumentExpiryStatus.expiringSoon,
+        )
+        .length;
+    final renewalAlertCount = expiredCount + expiringSoonCount;
 
     return Scaffold(
       appBar: AppBar(
@@ -119,6 +151,17 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
                 children: [
+                  if (renewalAlertCount > 0) ...[
+                    _DocumentRenewalNotificationBanner(
+                      expiredCount: expiredCount,
+                      expiringSoonCount: expiringSoonCount,
+                      onViewAlerts: () => setState(() {
+                        _onlyRenewalAlerts = true;
+                        _selectedCategory = null;
+                      }),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   _VaultSummaryCard(
                     agreements: _countFor(VaultCategory.agreement),
                     receipts: _countFor(VaultCategory.receipt),
@@ -153,20 +196,40 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
                         FilterChip(
                           key: const Key('vault_filter_all'),
                           label: Text('All (${_documents.length})'),
-                          selected: _selectedCategory == null,
-                          onSelected: (_) =>
-                              setState(() => _selectedCategory = null),
+                          selected:
+                              !_onlyRenewalAlerts && _selectedCategory == null,
+                          onSelected: (_) => setState(() {
+                            _onlyRenewalAlerts = false;
+                            _selectedCategory = null;
+                          }),
                         ),
                         const SizedBox(width: 8),
+                        if (renewalAlertCount > 0) ...[
+                          FilterChip(
+                            key: const Key('vault_filter_expiring'),
+                            label: Text('Renewal Alerts ($renewalAlertCount)'),
+                            selected: _onlyRenewalAlerts,
+                            onSelected: (_) => setState(() {
+                              _onlyRenewalAlerts = !_onlyRenewalAlerts;
+                              if (_onlyRenewalAlerts) {
+                                _selectedCategory = null;
+                              }
+                            }),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
                         for (final category in VaultCategory.values) ...[
                           FilterChip(
                             key: Key('vault_filter_${category.name}'),
                             label: Text(
                               '${category.pluralLabel} (${_countFor(category)})',
                             ),
-                            selected: _selectedCategory == category,
-                            onSelected: (_) =>
-                                setState(() => _selectedCategory = category),
+                            selected: !_onlyRenewalAlerts &&
+                                _selectedCategory == category,
+                            onSelected: (_) => setState(() {
+                              _onlyRenewalAlerts = false;
+                              _selectedCategory = category;
+                            }),
                           ),
                           const SizedBox(width: 8),
                         ],
@@ -213,13 +276,91 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
                     for (final doc in visible) ...[
                       _VaultDocumentCard(
                         document: doc,
+                        today: now,
                         onTap: () => _openDocumentDetails(doc),
+                        onRenew: doc.expiresAt != null
+                            ? () => _renewDocument(doc)
+                            : null,
                         onDelete: () => _deleteDocument(doc),
                       ),
                       const SizedBox(height: 12),
                     ],
                 ],
               ),
+      ),
+    );
+  }
+}
+
+class _DocumentRenewalNotificationBanner extends StatelessWidget {
+  const _DocumentRenewalNotificationBanner({
+    required this.expiredCount,
+    required this.expiringSoonCount,
+    required this.onViewAlerts,
+  });
+
+  final int expiredCount;
+  final int expiringSoonCount;
+  final VoidCallback onViewAlerts;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final hasExpired = expiredCount > 0;
+    final bgColor =
+        hasExpired ? colors.errorContainer : colors.tertiaryContainer;
+    final fgColor =
+        hasExpired ? colors.onErrorContainer : colors.onTertiaryContainer;
+
+    final total = expiredCount + expiringSoonCount;
+    final parts = <String>[
+      if (expiredCount > 0) '$expiredCount expired',
+      if (expiringSoonCount > 0) '$expiringSoonCount expiring soon',
+    ];
+
+    return Card(
+      key: const Key('vault_renewal_notifications_banner'),
+      color: bgColor,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Icon(
+              hasExpired
+                  ? Icons.notification_important_outlined
+                  : Icons.notifications_active_outlined,
+              color: fgColor,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    total == 1
+                        ? '1 document renewal notification'
+                        : '$total document renewal notifications',
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: fgColor,
+                    ),
+                  ),
+                  Text(
+                    parts.join(' · '),
+                    style: textTheme.bodySmall?.copyWith(color: fgColor),
+                  ),
+                ],
+              ),
+            ),
+            TextButton(
+              key: const Key('vault_banner_view_alerts'),
+              onPressed: onViewAlerts,
+              style: TextButton.styleFrom(foregroundColor: fgColor),
+              child: const Text('Review'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -323,18 +464,43 @@ IconData _categoryIcon(VaultCategory category) => switch (category) {
 class _VaultDocumentCard extends StatelessWidget {
   const _VaultDocumentCard({
     required this.document,
+    required this.today,
     required this.onTap,
+    this.onRenew,
     required this.onDelete,
   });
 
   final VaultDocument document;
+  final DateTime today;
   final VoidCallback onTap;
+  final VoidCallback? onRenew;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final expiryStatus = document.expiryStatus(from: today);
+    final expiryText = document.expiryLabel(from: today);
+
+    final (expiryBg, expiryFg) = switch (expiryStatus) {
+      DocumentExpiryStatus.expired => (
+          colors.errorContainer,
+          colors.onErrorContainer,
+        ),
+      DocumentExpiryStatus.expiringSoon => (
+          colors.tertiaryContainer,
+          colors.onTertiaryContainer,
+        ),
+      DocumentExpiryStatus.active => (
+          colors.secondaryContainer,
+          colors.onSecondaryContainer,
+        ),
+      DocumentExpiryStatus.noExpiry => (
+          colors.surfaceContainerHighest,
+          colors.onSurfaceVariant,
+        ),
+    };
 
     return Card(
       key: Key('vault_doc_card_${document.id}'),
@@ -343,84 +509,123 @@ class _VaultDocumentCard extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Row(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CircleAvatar(
-                backgroundColor: colors.secondaryContainer,
-                foregroundColor: colors.onSecondaryContainer,
-                child: Icon(_categoryIcon(document.category)),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    backgroundColor: colors.secondaryContainer,
+                    foregroundColor: colors.onSecondaryContainer,
+                    child: Icon(_categoryIcon(document.category)),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            document.title,
-                            style: textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                document.title,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
-                          ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                document.category.singularLabel,
+                                style: textTheme.labelSmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colors.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            document.category.singularLabel,
-                            style: textTheme.labelSmall?.copyWith(
+                        if (document.fileName.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            document.fileName,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colors.primary,
                               fontWeight: FontWeight.w600,
                             ),
+                          ),
+                        ],
+                        if (document.notes.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            document.notes,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 6),
+                        Text(
+                          document.expiresAt != null
+                              ? 'Added ${formatIsoDate(document.addedAt)} · Expires ${formatIsoDate(document.expiresAt!)}'
+                              : 'Added ${formatIsoDate(document.addedAt)}',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
                       ],
                     ),
-                    if (document.fileName.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        document.fileName,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                  ),
+                  IconButton(
+                    key: Key('delete_vault_doc_${document.id}'),
+                    onPressed: onDelete,
+                    tooltip: 'Delete',
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+                ],
+              ),
+              if (expiryText.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
                       ),
-                    ],
-                    if (document.notes.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        document.notes,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                      decoration: BoxDecoration(
+                        color: expiryBg,
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                    ],
-                    const SizedBox(height: 6),
-                    Text(
-                      'Added ${formatIsoDate(document.addedAt)}',
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant,
+                      child: Text(
+                        expiryText,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: expiryFg,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
+                    if (onRenew != null)
+                      FilledButton.tonalIcon(
+                        key: Key('vault_renew_doc_${document.id}'),
+                        onPressed: onRenew,
+                        icon: const Icon(Icons.autorenew, size: 16),
+                        label: const Text('Renew'),
+                      ),
                   ],
                 ),
-              ),
-              IconButton(
-                key: Key('delete_vault_doc_${document.id}'),
-                onPressed: onDelete,
-                tooltip: 'Delete',
-                icon: const Icon(Icons.delete_outline),
-              ),
+              ],
             ],
           ),
         ),
@@ -445,8 +650,21 @@ class _AddVaultDocumentDialogState extends State<_AddVaultDocumentDialog> {
   final _fileNameController = TextEditingController();
   final _filePathController = TextEditingController();
   final _notesController = TextEditingController();
+  final _reminderDaysController = TextEditingController(text: '30');
 
   VaultCategory _category = VaultCategory.agreement;
+  bool _trackExpiry = false;
+  late DateTime _expiresAt;
+
+  @override
+  void initState() {
+    super.initState();
+    _expiresAt = DateTime(
+      widget.now.year + 1,
+      widget.now.month,
+      widget.now.day,
+    );
+  }
 
   @override
   void dispose() {
@@ -454,11 +672,27 @@ class _AddVaultDocumentDialogState extends State<_AddVaultDocumentDialog> {
     _fileNameController.dispose();
     _filePathController.dispose();
     _notesController.dispose();
+    _reminderDaysController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickExpiryDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _expiresAt,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null) return;
+    setState(() => _expiresAt = VaultDocument.dateOnly(picked));
   }
 
   void _save() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final reminderDays = _trackExpiry
+        ? int.parse(_reminderDaysController.text.trim())
+        : 30;
+
     final document = VaultDocument(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       title: _titleController.text.trim(),
@@ -467,6 +701,8 @@ class _AddVaultDocumentDialogState extends State<_AddVaultDocumentDialog> {
       filePath: _filePathController.text.trim(),
       notes: _notesController.text.trim(),
       addedAt: widget.now,
+      expiresAt: _trackExpiry ? _expiresAt : null,
+      renewReminderDays: reminderDays,
     );
     Navigator.of(context).pop(document);
   }
@@ -540,6 +776,43 @@ class _AddVaultDocumentDialogState extends State<_AddVaultDocumentDialog> {
                   border: OutlineInputBorder(),
                 ),
               ),
+              const SizedBox(height: 8),
+              CheckboxListTile(
+                key: const Key('vault_track_expiry_checkbox'),
+                value: _trackExpiry,
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Track expiry & renewal reminder'),
+                onChanged: (value) {
+                  if (value != null) setState(() => _trackExpiry = value);
+                },
+              ),
+              if (_trackExpiry) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  key: const Key('vault_expiry_date_button'),
+                  onPressed: _pickExpiryDate,
+                  icon: const Icon(Icons.event_outlined, size: 18),
+                  label: Text('Expires: ${formatIsoDate(_expiresAt)}'),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const Key('vault_reminder_days_field'),
+                  controller: _reminderDaysController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Notify days before expiry',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (v) {
+                    if (!_trackExpiry) return null;
+                    final parsed = int.tryParse((v ?? '').trim());
+                    if (parsed == null || parsed < 1) {
+                      return 'Enter at least 1 day';
+                    }
+                    return null;
+                  },
+                ),
+              ],
             ],
           ),
         ),
@@ -559,10 +832,123 @@ class _AddVaultDocumentDialogState extends State<_AddVaultDocumentDialog> {
   }
 }
 
-class _VaultDocumentDetailDialog extends StatelessWidget {
-  const _VaultDocumentDetailDialog({required this.document});
+class _RenewDocumentDialog extends StatefulWidget {
+  const _RenewDocumentDialog({
+    required this.document,
+    required this.now,
+  });
 
   final VaultDocument document;
+  final DateTime now;
+
+  @override
+  State<_RenewDocumentDialog> createState() => _RenewDocumentDialogState();
+}
+
+class _RenewDocumentDialogState extends State<_RenewDocumentDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late DateTime _newExpiry;
+  late final TextEditingController _reminderDaysController;
+
+  @override
+  void initState() {
+    super.initState();
+    final current = widget.document.expiresAt;
+    final base = current != null && current.isAfter(widget.now)
+        ? VaultDocument.dateOnly(current)
+        : VaultDocument.dateOnly(widget.now);
+    _newExpiry = DateTime(base.year + 1, base.month, base.day);
+    _reminderDaysController = TextEditingController(
+      text: '${widget.document.renewReminderDays}',
+    );
+  }
+
+  @override
+  void dispose() {
+    _reminderDaysController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _newExpiry,
+      firstDate: VaultDocument.dateOnly(widget.now),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null) return;
+    setState(() => _newExpiry = VaultDocument.dateOnly(picked));
+  }
+
+  void _confirm() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    Navigator.of(context).pop(
+      widget.document.copyWith(
+        expiresAt: _newExpiry,
+        renewReminderDays: int.parse(_reminderDaysController.text.trim()),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Renew ${widget.document.title}'),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            OutlinedButton.icon(
+              key: const Key('vault_renew_date_button'),
+              onPressed: _pickDate,
+              icon: const Icon(Icons.event_available, size: 18),
+              label: Text('New expiry: ${formatIsoDate(_newExpiry)}'),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              key: const Key('vault_renew_reminder_days_field'),
+              controller: _reminderDaysController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Notify days before expiry',
+                border: OutlineInputBorder(),
+              ),
+              validator: (v) {
+                final parsed = int.tryParse((v ?? '').trim());
+                if (parsed == null || parsed < 1) {
+                  return 'Enter at least 1 day';
+                }
+                return null;
+              },
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          key: const Key('confirm_vault_renew_button'),
+          onPressed: _confirm,
+          child: const Text('Renew'),
+        ),
+      ],
+    );
+  }
+}
+
+class _VaultDocumentDetailDialog extends StatelessWidget {
+  const _VaultDocumentDetailDialog({
+    required this.document,
+    required this.today,
+  });
+
+  final VaultDocument document;
+  final DateTime today;
 
   Uint8List? _tryDecodeImage() {
     final encoded = document.imageBase64;
@@ -579,6 +965,7 @@ class _VaultDocumentDetailDialog extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final imageBytes = _tryDecodeImage();
+    final expiryText = document.expiryLabel(from: today);
 
     return AlertDialog(
       key: const Key('vault_detail_dialog'),
@@ -612,6 +999,18 @@ class _VaultDocumentDetailDialog extends StatelessWidget {
                 color: colors.onSurfaceVariant,
               ),
             ),
+            if (document.expiresAt != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                'Expires: ${formatIsoDate(document.expiresAt!)} ($expiryText)',
+                style: textTheme.bodySmall?.copyWith(
+                  color: document.needsRenewalNotification(from: today)
+                      ? colors.error
+                      : colors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
             if (document.fileName.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text('File: ${document.fileName}', style: textTheme.bodyMedium),

@@ -60,6 +60,69 @@ void main() {
       expect(VaultCategory.fromName('unknown'), VaultCategory.agreement);
       expect(VaultCategory.fromName(null), VaultCategory.agreement);
     });
+
+    test('classifies document expiry status and renewal notifications', () {
+      final expired = VaultDocument(
+        id: 'exp1',
+        title: 'Old Lease',
+        category: VaultCategory.agreement,
+        addedAt: fixedNow.subtract(const Duration(days: 365)),
+        expiresAt: DateTime(2026, 12, 26),
+        renewReminderDays: 30,
+      );
+      final renewingSoon = expired.copyWith(
+        id: 'exp2',
+        expiresAt: DateTime(2027, 1, 15),
+      );
+      final valid = expired.copyWith(
+        id: 'exp3',
+        expiresAt: DateTime(2027, 6, 1),
+      );
+      final noExpiry = VaultDocument(
+        id: 'exp4',
+        title: 'Receipt',
+        category: VaultCategory.receipt,
+        addedAt: fixedNow,
+      );
+
+      expect(expired.expiryStatus(from: fixedNow), DocumentExpiryStatus.expired);
+      expect(expired.needsRenewalNotification(from: fixedNow), isTrue);
+      expect(expired.expiryLabel(from: fixedNow), 'Expired 5 days ago');
+
+      expect(
+        renewingSoon.expiryStatus(from: fixedNow),
+        DocumentExpiryStatus.expiringSoon,
+      );
+      expect(renewingSoon.needsRenewalNotification(from: fixedNow), isTrue);
+      expect(renewingSoon.expiryLabel(from: fixedNow), 'Renew in 15 days');
+
+      expect(valid.expiryStatus(from: fixedNow), DocumentExpiryStatus.active);
+      expect(valid.needsRenewalNotification(from: fixedNow), isFalse);
+
+      expect(
+        noExpiry.expiryStatus(from: fixedNow),
+        DocumentExpiryStatus.noExpiry,
+      );
+      expect(noExpiry.needsRenewalNotification(from: fixedNow), isFalse);
+    });
+
+    test('round-trips expiresAt and renewReminderDays in JSON', () {
+      final docs = [
+        VaultDocument(
+          id: 'ex1',
+          title: 'Insurance Policy',
+          category: VaultCategory.agreement,
+          addedAt: fixedNow,
+          expiresAt: DateTime(2027, 1, 20),
+          renewReminderDays: 14,
+        ),
+      ];
+
+      final decoded = VaultDocument.decodeList(VaultDocument.encodeList(docs));
+      expect(decoded, hasLength(1));
+      expect(decoded.first.renewReminderDays, 14);
+      expect(decoded.first.expiresAt, DateTime(2027, 1, 20));
+    });
   });
 
   group('VaultStorage', () {
@@ -252,5 +315,94 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Document Vault'), findsOneWidget);
     });
+
+    testWidgets(
+      'shows renewal notification banner, filters alerts, adds expiry, and renews document',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({
+          VaultStorage.storageKey: VaultDocument.encodeList([
+            VaultDocument(
+              id: 'doc_exp',
+              title: 'Expiring Lease Copy',
+              category: VaultCategory.agreement,
+              fileName: 'lease_2026.pdf',
+              addedAt: fixedNow.subtract(const Duration(days: 300)),
+              expiresAt: DateTime(2027, 1, 10),
+              renewReminderDays: 30,
+            ),
+            VaultDocument(
+              id: 'doc_ok',
+              title: 'Kitchen Photo',
+              category: VaultCategory.photo,
+              addedAt: fixedNow.subtract(const Duration(days: 1)),
+            ),
+          ]),
+        });
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: DocumentVaultScreen(clock: () => fixedNow),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('vault_renewal_notifications_banner')),
+          findsOneWidget,
+        );
+        expect(find.text('1 document renewal notification'), findsOneWidget);
+        expect(find.text('1 expiring soon'), findsOneWidget);
+
+        // Tap Review button on notification banner -> filters to expiring doc
+        await tester.tap(find.byKey(const Key('vault_banner_view_alerts')));
+        await tester.pumpAndSettle();
+        expect(find.text('Expiring Lease Copy'), findsOneWidget);
+        expect(find.text('Kitchen Photo'), findsNothing);
+
+        // Renew expiring document -> notification banner disappears
+        await tester.drag(find.byType(ListView), const Offset(0, -150));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('vault_renew_doc_doc_exp')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('confirm_vault_renew_button')));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('vault_filter_all')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('vault_renewal_notifications_banner')),
+          findsNothing,
+        );
+
+        const storage = VaultStorage();
+        final updated = await storage.loadDocuments();
+        final renewedDoc = updated.firstWhere((d) => d.id == 'doc_exp');
+        expect(renewedDoc.expiresAt, DateTime(2028, 1, 10));
+
+        // Add new document with expiry tracking enabled
+        await tester.tap(find.byKey(const Key('add_vault_doc_fab')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('vault_title_field')),
+          'Police Verification',
+        );
+        await tester.ensureVisible(
+          find.byKey(const Key('vault_track_expiry_checkbox')),
+        );
+        await tester.tap(find.byKey(const Key('vault_track_expiry_checkbox')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(
+          find.byKey(const Key('save_vault_doc_button')),
+        );
+        await tester.tap(find.byKey(const Key('save_vault_doc_button')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Police Verification'), findsOneWidget);
+        final savedAfterAdd = await storage.loadDocuments();
+        final added =
+            savedAfterAdd.firstWhere((d) => d.title == 'Police Verification');
+        expect(added.expiresAt, DateTime(2027, 12, 31));
+      },
+    );
   });
 }
