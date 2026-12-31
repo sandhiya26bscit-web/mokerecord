@@ -9,6 +9,7 @@ import 'emergency_safety_screen.dart';
 import 'expense_analytics_screen.dart';
 import 'inspection_reports_screen.dart';
 import 'payment_calendar_screen.dart';
+import 'pdf_export_screen.dart';
 import 'property_comparison_screen.dart';
 import 'rental_budget_screen.dart';
 import 'rental_library_screen.dart';
@@ -218,6 +219,14 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const ExpenseAnalyticsScreen(),
+      ),
+    );
+  }
+
+  void _openPdfExport() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const PdfExportScreen(),
       ),
     );
   }
@@ -571,6 +580,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('Monthly spend trends and category breakdown'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openExpenseAnalytics,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('pdf_export_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.picture_as_pdf_outlined),
+                title: const Text('PDF export & reports'),
+                subtitle: const Text('Generate PDF summary of rental records'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openPdfExport,
               ),
             ),
           ],

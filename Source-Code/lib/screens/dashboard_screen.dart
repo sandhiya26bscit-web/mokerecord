@@ -8,6 +8,7 @@ import 'emergency_safety_screen.dart';
 import 'expense_analytics_screen.dart';
 import 'inspection_reports_screen.dart';
 import 'payment_calendar_screen.dart';
+import 'pdf_export_screen.dart';
 import 'property_comparison_screen.dart';
 import 'rental_budget_screen.dart';
 import 'rental_library_screen.dart';
@@ -294,6 +295,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const ExpenseAnalyticsScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_pdf_export_tile'),
+              leading: Icon(Icons.picture_as_pdf_outlined, color: colors.primary),
+              title: const Text('PDF export & reports'),
+              subtitle: const Text('Export rental records and reports as PDF'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PdfExportScreen(),
                 ),
               ),
             ),

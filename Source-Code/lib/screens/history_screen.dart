@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'expense_analytics_screen.dart';
+import 'pdf_export_screen.dart';
 import 'rental_timeline_screen.dart';
 
 class HistoryScreen extends StatelessWidget {
@@ -39,6 +40,21 @@ class HistoryScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const ExpenseAnalyticsScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('history_pdf_export_tile'),
+              leading: Icon(Icons.picture_as_pdf_outlined, color: colors.primary),
+              title: const Text('PDF export & reports'),
+              subtitle: const Text('Export rental records and reports as PDF'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PdfExportScreen(),
                 ),
               ),
             ),

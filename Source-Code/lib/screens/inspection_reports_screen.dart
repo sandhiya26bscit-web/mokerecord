@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/inspection_report.dart';
 import '../models/rental_agreement.dart';
 import '../services/inspection_storage.dart';
+import 'pdf_export_screen.dart';
 
 enum _InspectionFilter { all, damaged, moveIn, moveOut }
 
@@ -121,6 +122,18 @@ class _InspectionReportsScreenState extends State<InspectionReportsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('House Inspections'),
+        actions: [
+          IconButton(
+            key: const Key('inspections_export_pdf_button'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const PdfExportScreen(),
+              ),
+            ),
+            tooltip: 'Export PDF',
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('add_inspection_fab'),
