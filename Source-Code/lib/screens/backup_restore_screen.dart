@@ -7,6 +7,8 @@ import '../l10n/app_localizations.dart';
 import '../models/data_backup.dart';
 import '../services/data_backup_service.dart';
 import '../services/privacy_security_service.dart';
+import '../utils/formatters.dart';
+import '../widgets/summary_cards.dart';
 
 class BackupRestoreScreen extends StatefulWidget {
   const BackupRestoreScreen({
@@ -196,15 +198,6 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     await _load();
   }
 
-  String _formatDateTime(DateTime date) {
-    final y = date.year.toString().padLeft(4, '0');
-    final m = date.month.toString().padLeft(2, '0');
-    final d = date.day.toString().padLeft(2, '0');
-    final hh = date.hour.toString().padLeft(2, '0');
-    final mm = date.minute.toString().padLeft(2, '0');
-    return '$y-$m-$d $hh:$mm';
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -222,40 +215,22 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
                 children: [
-                  Card(
+                  SummaryMetricsCard(
                     key: const Key('backup_summary_card'),
-                    color: colors.primaryContainer,
-                    child: Padding(
-                      padding: const EdgeInsets.all(18),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _BackupStatColumn(
-                              label: 'Active Modules',
-                              value: '${summary.activeModules}',
-                              color: colors.onPrimaryContainer,
-                              textTheme: textTheme,
-                            ),
-                          ),
-                          Expanded(
-                            child: _BackupStatColumn(
-                              label: 'Stored Records',
-                              value: '${summary.totalItems}',
-                              color: colors.onPrimaryContainer,
-                              textTheme: textTheme,
-                            ),
-                          ),
-                          Expanded(
-                            child: _BackupStatColumn(
-                              label: 'Backup Logs',
-                              value: '${_history.length}',
-                              color: colors.onPrimaryContainer,
-                              textTheme: textTheme,
-                            ),
-                          ),
-                        ],
+                    metrics: [
+                      MetricStatItem(
+                        label: 'Active Modules',
+                        value: '${summary.activeModules}',
                       ),
-                    ),
+                      MetricStatItem(
+                        label: 'Stored Records',
+                        value: '${summary.totalItems}',
+                      ),
+                      MetricStatItem(
+                        label: 'Backup Logs',
+                        value: '${_history.length}',
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 14),
                   Card(
@@ -501,7 +476,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           subtitle: Text(
-                            '${record.modulesCount} modules · ${record.itemsCount} items · ${_formatDateTime(record.timestamp)}',
+                            '${record.modulesCount} modules · ${record.itemsCount} items · ${formatDateTimeShort(record.timestamp)}',
                           ),
                           trailing: IconButton(
                             key: Key('delete_backup_history_${record.id}'),
@@ -515,41 +490,6 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                 ],
               ),
       ),
-    );
-  }
-}
-
-class _BackupStatColumn extends StatelessWidget {
-  const _BackupStatColumn({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.textTheme,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: color,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: textTheme.labelMedium?.copyWith(color: color),
-          textAlign: TextAlign.center,
-        ),
-      ],
     );
   }
 }
