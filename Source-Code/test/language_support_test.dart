@@ -88,6 +88,12 @@ void main() {
       expect(find.text('வழிகாட்டி'), findsOneWidget);
       expect(find.text('சேகரிப்பு திட்டமிடுபவர்'), findsOneWidget);
 
+      // Switch to Calculate tab in Tamil
+      await tester.tap(find.text('கணக்கிடு'));
+      await tester.pumpAndSettle();
+      expect(find.text('மழைநீர் கணக்கிடும் கருவி'), findsOneWidget);
+      expect(find.text('திறனை கணக்கிடு'), findsOneWidget);
+
       // Switch to Rent tab in Tamil
       await tester.tap(find.text('வாடகை'));
       await tester.pumpAndSettle();

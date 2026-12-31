@@ -161,6 +161,11 @@ class AppStrings {
     required this.privacySecuritySubtitle,
     required this.backupRestoreTitle,
     required this.backupRestoreSubtitle,
+    required this.roofAreaLabel,
+    required this.annualRainfallLabel,
+    required this.roofSurfaceLabel,
+    required this.calculatePotentialLabel,
+    required this.estimatedCollectionLabel,
   });
 
   final AppLanguage language;
@@ -236,6 +241,11 @@ class AppStrings {
   final String privacySecuritySubtitle;
   final String backupRestoreTitle;
   final String backupRestoreSubtitle;
+  final String roofAreaLabel;
+  final String annualRainfallLabel;
+  final String roofSurfaceLabel;
+  final String calculatePotentialLabel;
+  final String estimatedCollectionLabel;
 
   static AppStrings of(BuildContext context) {
     final controller = AppLanguageScope.maybeOf(context);
@@ -326,6 +336,11 @@ class AppStrings {
     backupRestoreTitle: 'Backup & restore',
     backupRestoreSubtitle:
         'Back up and restore all rental records, library, and settings',
+    roofAreaLabel: 'Roof catchment area (m²)',
+    annualRainfallLabel: 'Annual rainfall (mm)',
+    roofSurfaceLabel: 'Roof surface',
+    calculatePotentialLabel: 'Calculate Potential',
+    estimatedCollectionLabel: 'Estimated Annual Collection',
   );
 
   static const tamil = AppStrings._(
@@ -406,6 +421,11 @@ class AppStrings {
     backupRestoreTitle: 'காப்புப்பிரதி & மீட்டமைப்பு',
     backupRestoreSubtitle:
         'அனைத்து வாடகை பதிவுகள் மற்றும் அமைப்புகளை காப்புப்பிரதி செய்',
+    roofAreaLabel: 'கூரை பரப்பளவு (m²)',
+    annualRainfallLabel: 'ஆண்டு மழையளவு (mm)',
+    roofSurfaceLabel: 'கூரை வகை',
+    calculatePotentialLabel: 'திறனை கணக்கிடு',
+    estimatedCollectionLabel: 'மதிப்பிடப்பட்ட ஆண்டு சேகரிப்பு',
   );
 
   static const hindi = AppStrings._(
@@ -486,5 +506,10 @@ class AppStrings {
     backupRestoreTitle: 'बैकअप और रिस्टोर',
     backupRestoreSubtitle:
         'सभी किराया रिकॉर्ड, लाइब्रेरी और सेटिंग्स का बैकअप व रिस्टोर करें',
+    roofAreaLabel: 'छत का क्षेत्रफल (m²)',
+    annualRainfallLabel: 'वार्षिक वर्षा (mm)',
+    roofSurfaceLabel: 'छत की सतह',
+    calculatePotentialLabel: 'क्षमता की गणना करें',
+    estimatedCollectionLabel: 'अनुमानित वार्षिक जल संग्रहण',
   );
 }

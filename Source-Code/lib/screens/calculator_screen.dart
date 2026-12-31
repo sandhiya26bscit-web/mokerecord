@@ -87,9 +87,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Roof catchment area (m²)',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: strings.roofAreaLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         validator: (v) =>
                             _validatePositiveNumber(v, 'catchment area'),
@@ -101,9 +101,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Annual rainfall (mm)',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: strings.annualRainfallLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         validator: (v) =>
                             _validatePositiveNumber(v, 'rainfall'),
@@ -112,9 +112,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       DropdownButtonFormField<RoofMaterial>(
                         key: const Key('rainwater_material_dropdown'),
                         initialValue: _material,
-                        decoration: const InputDecoration(
-                          labelText: 'Roof surface',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: strings.roofSurfaceLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         items: [
                           for (final item in RoofMaterial.values)
@@ -136,7 +136,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                         key: const Key('rainwater_calculate_button'),
                         onPressed: _calculate,
                         icon: const Icon(Icons.water_drop_outlined),
-                        label: const Text('Calculate Potential'),
+                        label: Text(strings.calculatePotentialLabel),
                       ),
                     ],
                   ),
@@ -154,7 +154,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Estimated Annual Collection',
+                        strings.estimatedCollectionLabel,
                         style: textTheme.labelLarge?.copyWith(
                           color: colors.onPrimaryContainer,
                           fontWeight: FontWeight.w700,
