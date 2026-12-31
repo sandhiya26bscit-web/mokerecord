@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'agreements_screen.dart';
 import 'document_vault_screen.dart';
+import 'inspection_reports_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key, required this.onCalculate});
@@ -67,6 +68,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const DocumentVaultScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_inspections_tile'),
+              leading: Icon(Icons.fact_check_outlined, color: colors.primary),
+              title: const Text('House inspections'),
+              subtitle: const Text('Log move-in/out photos and damage notes'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const InspectionReportsScreen(),
                 ),
               ),
             ),
