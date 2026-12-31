@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'emergency_safety_screen.dart';
 import 'rental_library_screen.dart';
+import 'tenant_feedback_screen.dart';
 
 class GuideScreen extends StatelessWidget {
   const GuideScreen({super.key});
@@ -47,6 +48,21 @@ class GuideScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const RentalLibraryScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('guide_feedback_tile'),
+              leading: Icon(Icons.star_rate_outlined, color: colors.primary),
+              title: const Text('Tenant ratings & feedback'),
+              subtitle: const Text('Share ratings, feedback, and improvement suggestions'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const TenantFeedbackScreen(),
                 ),
               ),
             ),

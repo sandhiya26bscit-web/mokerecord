@@ -13,6 +13,7 @@ import 'rental_library_screen.dart';
 import 'rental_timeline_screen.dart';
 import 'repairs_screen.dart';
 import 'shared_expenses_screen.dart';
+import 'tenant_feedback_screen.dart';
 import 'utility_bills_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -262,6 +263,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const RentalTimelineScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_feedback_tile'),
+              leading: Icon(Icons.star_rate_outlined, color: colors.primary),
+              title: const Text('Ratings, feedback & suggestions'),
+              subtitle: const Text('Rate stays and submit improvement suggestions'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const TenantFeedbackScreen(),
                 ),
               ),
             ),

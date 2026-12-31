@@ -14,6 +14,7 @@ import 'rental_library_screen.dart';
 import 'rental_timeline_screen.dart';
 import 'repairs_screen.dart';
 import 'shared_expenses_screen.dart';
+import 'tenant_feedback_screen.dart';
 import 'utility_bills_screen.dart';
 
 class RentCalculatorScreen extends StatefulWidget {
@@ -200,6 +201,14 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const RentalTimelineScreen(),
+      ),
+    );
+  }
+
+  void _openTenantFeedback() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const TenantFeedbackScreen(),
       ),
     );
   }
@@ -531,6 +540,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('View payments and rental activities'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openRentalTimeline,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('feedback_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.star_rate_outlined),
+                title: const Text('Ratings, feedback & suggestions'),
+                subtitle: const Text('Rate rental experience and share ideas'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openTenantFeedback,
               ),
             ),
           ],
