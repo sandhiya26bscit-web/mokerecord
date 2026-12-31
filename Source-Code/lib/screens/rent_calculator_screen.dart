@@ -1,0 +1,285 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/rent_calculation.dart';
+
+class RentCalculatorScreen extends StatefulWidget {
+  const RentCalculatorScreen({super.key});
+
+  @override
+  State<RentCalculatorScreen> createState() => _RentCalculatorScreenState();
+}
+
+class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _rentController = TextEditingController();
+  final _monthsController = TextEditingController(text: '1');
+  final _advanceController = TextEditingController();
+  final _feesController = TextEditingController();
+
+  RentCalculation? _result;
+
+  @override
+  void dispose() {
+    _rentController.dispose();
+    _monthsController.dispose();
+    _advanceController.dispose();
+    _feesController.dispose();
+    super.dispose();
+  }
+
+  String? _validateRequiredAmount(String? value, String label) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return 'Enter $label';
+    }
+    final parsed = double.tryParse(trimmed);
+    if (parsed == null || parsed < 0) {
+      return 'Enter a valid non-negative amount';
+    }
+    return null;
+  }
+
+  String? _validateOptionalAmount(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return null;
+    }
+    final parsed = double.tryParse(trimmed);
+    if (parsed == null || parsed < 0) {
+      return 'Enter a valid non-negative amount';
+    }
+    return null;
+  }
+
+  String? _validateMonths(String? value) {
+    final trimmed = value?.trim() ?? '';
+    final parsed = int.tryParse(trimmed);
+    if (parsed == null || parsed < 1) {
+      return 'Enter at least 1 month';
+    }
+    return null;
+  }
+
+  void _calculate() {
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    final result = RentCalculation.tryParse(
+      monthlyRentText: _rentController.text,
+      monthsText: _monthsController.text,
+      advanceText: _advanceController.text,
+      feesText: _feesController.text,
+    );
+    setState(() => _result = result);
+  }
+
+  void _reset() {
+    _formKey.currentState?.reset();
+    _rentController.clear();
+    _monthsController.text = '1';
+    _advanceController.clear();
+    _feesController.clear();
+    setState(() => _result = null);
+  }
+
+  String _formatAmount(double value) => '₹${value.toStringAsFixed(2)}';
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final result = _result;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Rent Calculator'),
+        actions: [
+          IconButton(
+            key: const Key('rent_reset_button'),
+            onPressed: _reset,
+            tooltip: 'Reset',
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Enter rental details',
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        key: const Key('rent_amount_field'),
+                        controller: _rentController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: const InputDecoration(
+                          labelText: 'Monthly rent',
+                          prefixText: '₹ ',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (v) =>
+                            _validateRequiredAmount(v, 'monthly rent'),
+                      ),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        key: const Key('rent_months_field'),
+                        controller: _monthsController,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Months',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: _validateMonths,
+                      ),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        key: const Key('rent_advance_field'),
+                        controller: _advanceController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: const InputDecoration(
+                          labelText: 'Advance',
+                          prefixText: '₹ ',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: _validateOptionalAmount,
+                      ),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        key: const Key('rent_fees_field'),
+                        controller: _feesController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: const InputDecoration(
+                          labelText: 'Fees',
+                          helperText: 'Maintenance, brokerage, or other fees',
+                          prefixText: '₹ ',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: _validateOptionalAmount,
+                      ),
+                      const SizedBox(height: 20),
+                      FilledButton.icon(
+                        key: const Key('rent_calculate_button'),
+                        onPressed: _calculate,
+                        icon: const Icon(Icons.calculate),
+                        label: const Text('Calculate Total'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (result != null) ...[
+              const SizedBox(height: 16),
+              Card(
+                key: const Key('rent_result_card'),
+                color: colors.primaryContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Cost Summary',
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: colors.onPrimaryContainer,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _SummaryRow(
+                        label: 'Rent (${result.months} mo)',
+                        value: _formatAmount(result.rentSubtotal),
+                        color: colors.onPrimaryContainer,
+                      ),
+                      const SizedBox(height: 8),
+                      _SummaryRow(
+                        label: 'Advance',
+                        value: _formatAmount(result.advance),
+                        color: colors.onPrimaryContainer,
+                      ),
+                      const SizedBox(height: 8),
+                      _SummaryRow(
+                        label: 'Fees',
+                        value: _formatAmount(result.fees),
+                        color: colors.onPrimaryContainer,
+                      ),
+                      Divider(
+                        height: 24,
+                        color: colors.onPrimaryContainer.withValues(alpha: 0.25),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Total',
+                            style: textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: colors.onPrimaryContainer,
+                            ),
+                          ),
+                          Text(
+                            _formatAmount(result.total),
+                            key: const Key('rent_total_value'),
+                            style: textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: colors.onPrimaryContainer,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: TextStyle(color: color)),
+        Text(
+          value,
+          style: TextStyle(color: color, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+}
