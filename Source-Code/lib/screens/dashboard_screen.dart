@@ -5,6 +5,7 @@ import 'agreements_screen.dart';
 import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
 import 'emergency_safety_screen.dart';
+import 'expense_analytics_screen.dart';
 import 'inspection_reports_screen.dart';
 import 'payment_calendar_screen.dart';
 import 'property_comparison_screen.dart';
@@ -278,6 +279,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const TenantFeedbackScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_analytics_tile'),
+              leading: Icon(Icons.bar_chart_outlined, color: colors.primary),
+              title: const Text('Expense analytics & charts'),
+              subtitle: const Text('Monthly spend trends and category breakdown'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ExpenseAnalyticsScreen(),
                 ),
               ),
             ),

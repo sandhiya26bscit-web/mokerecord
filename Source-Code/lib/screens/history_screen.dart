@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'expense_analytics_screen.dart';
 import 'rental_timeline_screen.dart';
 
 class HistoryScreen extends StatelessWidget {
@@ -23,6 +24,21 @@ class HistoryScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const RentalTimelineScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('history_analytics_tile'),
+              leading: Icon(Icons.bar_chart_outlined, color: colors.primary),
+              title: const Text('Expense analytics'),
+              subtitle: const Text('Monthly spending charts and category breakdown'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ExpenseAnalyticsScreen(),
                 ),
               ),
             ),

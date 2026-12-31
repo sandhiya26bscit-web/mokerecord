@@ -6,6 +6,7 @@ import 'agreements_screen.dart';
 import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
 import 'emergency_safety_screen.dart';
+import 'expense_analytics_screen.dart';
 import 'inspection_reports_screen.dart';
 import 'payment_calendar_screen.dart';
 import 'property_comparison_screen.dart';
@@ -209,6 +210,14 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const TenantFeedbackScreen(),
+      ),
+    );
+  }
+
+  void _openExpenseAnalytics() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ExpenseAnalyticsScreen(),
       ),
     );
   }
@@ -551,6 +560,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('Rate rental experience and share ideas'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openTenantFeedback,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('analytics_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.bar_chart_outlined),
+                title: const Text('Expense analytics & charts'),
+                subtitle: const Text('Monthly spend trends and category breakdown'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openExpenseAnalytics,
               ),
             ),
           ],
