@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'agreements_screen.dart';
+import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
 import 'inspection_reports_screen.dart';
 import 'rental_budget_screen.dart';
@@ -118,6 +119,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const RentalBudgetScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_complaints_tile'),
+              leading: Icon(Icons.support_agent_outlined, color: colors.primary),
+              title: const Text('Complaints & tracking'),
+              subtitle: const Text('Submit maintenance issues and track status'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ComplaintsScreen(),
                 ),
               ),
             ),

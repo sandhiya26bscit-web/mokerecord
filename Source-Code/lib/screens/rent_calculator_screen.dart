@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/rent_calculation.dart';
 import 'agreements_screen.dart';
+import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
 import 'inspection_reports_screen.dart';
 import 'rental_budget_screen.dart';
@@ -119,6 +120,14 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const RentalBudgetScreen(),
+      ),
+    );
+  }
+
+  void _openComplaints() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ComplaintsScreen(),
       ),
     );
   }
@@ -351,6 +360,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('Plan monthly & annual estimates'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openBudgetPlanner,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('complaints_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.support_agent_outlined),
+                title: const Text('Complaints & tracking'),
+                subtitle: const Text('Submit issues and track resolution status'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openComplaints,
               ),
             ),
           ],
