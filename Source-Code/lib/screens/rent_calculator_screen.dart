@@ -5,6 +5,7 @@ import 'agreement_checklist_screen.dart';
 import 'agreements_screen.dart';
 import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
+import 'emergency_safety_screen.dart';
 import 'inspection_reports_screen.dart';
 import 'payment_calendar_screen.dart';
 import 'property_comparison_screen.dart';
@@ -173,6 +174,14 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const PropertyComparisonScreen(),
+      ),
+    );
+  }
+
+  void _openEmergencySafety() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const EmergencySafetyScreen(),
       ),
     );
   }
@@ -471,6 +480,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('Compare rent, deposits, and facilities'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openPropertyComparison,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('safety_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.shield_outlined),
+                title: const Text('Emergency & rental safety'),
+                subtitle: const Text('Quick helplines, contacts, and safety tips'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openEmergencySafety,
               ),
             ),
           ],

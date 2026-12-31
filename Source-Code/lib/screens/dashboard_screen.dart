@@ -4,6 +4,7 @@ import 'agreement_checklist_screen.dart';
 import 'agreements_screen.dart';
 import 'complaints_screen.dart';
 import 'document_vault_screen.dart';
+import 'emergency_safety_screen.dart';
 import 'inspection_reports_screen.dart';
 import 'payment_calendar_screen.dart';
 import 'property_comparison_screen.dart';
@@ -214,6 +215,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const PropertyComparisonScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_safety_tile'),
+              leading: Icon(Icons.shield_outlined, color: colors.primary),
+              title: const Text('Emergency & rental safety'),
+              subtitle: const Text('Quick helplines, contacts, and safety checks'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const EmergencySafetyScreen(),
                 ),
               ),
             ),
