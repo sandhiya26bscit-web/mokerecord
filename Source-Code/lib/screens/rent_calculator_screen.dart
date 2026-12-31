@@ -4,6 +4,7 @@ import '../models/rent_calculation.dart';
 import 'agreements_screen.dart';
 import 'document_vault_screen.dart';
 import 'inspection_reports_screen.dart';
+import 'shared_expenses_screen.dart';
 
 class RentCalculatorScreen extends StatefulWidget {
   const RentCalculatorScreen({super.key});
@@ -101,6 +102,14 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const InspectionReportsScreen(),
+      ),
+    );
+  }
+
+  void _openExpenses() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const SharedExpensesScreen(),
       ),
     );
   }
@@ -311,6 +320,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('Record room photos and damage notes'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openInspections,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('expenses_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.call_split_outlined),
+                title: const Text('Shared expenses & split'),
+                subtitle: const Text('Split bills and settle balances'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openExpenses,
               ),
             ),
           ],
