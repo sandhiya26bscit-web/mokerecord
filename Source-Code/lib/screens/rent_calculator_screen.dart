@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/rent_calculation.dart';
 import 'agreement_checklist_screen.dart';
 import 'agreements_screen.dart';
@@ -237,11 +238,12 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final strings = AppStrings.of(context);
     final result = _result;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Rent Calculator'),
+        title: Text(strings.rentCalculatorTitle),
         actions: [
           IconButton(
             key: const Key('open_agreements_button'),
@@ -270,7 +272,7 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'Enter rental details',
+                        strings.enterRentalDetails,
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -282,10 +284,10 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Monthly rent',
+                        decoration: InputDecoration(
+                          labelText: strings.monthlyRentLabel,
                           prefixText: '₹ ',
-                          border: OutlineInputBorder(),
+                          border: const OutlineInputBorder(),
                         ),
                         validator: (v) =>
                             _validateRequiredAmount(v, 'monthly rent'),
@@ -295,9 +297,9 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                         key: const Key('rent_months_field'),
                         controller: _monthsController,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Months',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: strings.monthsLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         validator: _validateMonths,
                       ),
@@ -308,10 +310,10 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Advance',
+                        decoration: InputDecoration(
+                          labelText: strings.advanceLabel,
                           prefixText: '₹ ',
-                          border: OutlineInputBorder(),
+                          border: const OutlineInputBorder(),
                         ),
                         validator: _validateOptionalAmount,
                       ),
@@ -322,11 +324,11 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Fees',
-                          helperText: 'Maintenance, brokerage, or other fees',
+                        decoration: InputDecoration(
+                          labelText: strings.feesLabel,
+                          helperText: strings.feesHelper,
                           prefixText: '₹ ',
-                          border: OutlineInputBorder(),
+                          border: const OutlineInputBorder(),
                         ),
                         validator: _validateOptionalAmount,
                       ),
@@ -335,7 +337,7 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                         key: const Key('rent_calculate_button'),
                         onPressed: _calculate,
                         icon: const Icon(Icons.calculate),
-                        label: const Text('Calculate Total'),
+                        label: Text(strings.calculateTotal),
                       ),
                     ],
                   ),
@@ -353,7 +355,7 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'Cost Summary',
+                        strings.costSummary,
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: colors.onPrimaryContainer,
@@ -367,13 +369,13 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                       ),
                       const SizedBox(height: 8),
                       _SummaryRow(
-                        label: 'Advance',
+                        label: strings.advanceLabel,
                         value: _formatAmount(result.advance),
                         color: colors.onPrimaryContainer,
                       ),
                       const SizedBox(height: 8),
                       _SummaryRow(
-                        label: 'Fees',
+                        label: strings.feesLabel,
                         value: _formatAmount(result.fees),
                         color: colors.onPrimaryContainer,
                       ),
@@ -385,7 +387,7 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'Total',
+                            strings.totalLabel,
                             style: textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w800,
                               color: colors.onPrimaryContainer,
@@ -411,8 +413,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('agreements_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.notifications_active_outlined),
-                title: const Text('Agreement expiry & alerts'),
-                subtitle: const Text('Track lease end dates and renewal reminders'),
+                title: Text(strings.agreementsTitle),
+                subtitle: Text(strings.agreementsSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openAgreements,
               ),
@@ -422,8 +424,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('vault_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.folder_copy_outlined),
-                title: const Text('Document vault'),
-                subtitle: const Text('Store agreements, receipts, and photos'),
+                title: Text(strings.vaultTitle),
+                subtitle: Text(strings.vaultSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openVault,
               ),
@@ -433,8 +435,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('inspections_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.fact_check_outlined),
-                title: const Text('House inspections'),
-                subtitle: const Text('Record room photos and damage notes'),
+                title: Text(strings.inspectionsTitle),
+                subtitle: Text(strings.inspectionsSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openInspections,
               ),
@@ -444,8 +446,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('expenses_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.call_split_outlined),
-                title: const Text('Shared expenses & split'),
-                subtitle: const Text('Split bills and settle balances'),
+                title: Text(strings.expensesTitle),
+                subtitle: Text(strings.expensesSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openExpenses,
               ),
@@ -455,8 +457,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('budget_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.account_balance_wallet_outlined),
-                title: const Text('Rental budget planner'),
-                subtitle: const Text('Plan monthly & annual estimates'),
+                title: Text(strings.budgetTitle),
+                subtitle: Text(strings.budgetSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openBudgetPlanner,
               ),
@@ -466,8 +468,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('complaints_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.support_agent_outlined),
-                title: const Text('Complaints & tracking'),
-                subtitle: const Text('Submit issues and track resolution status'),
+                title: Text(strings.complaintsTitle),
+                subtitle: Text(strings.complaintsSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openComplaints,
               ),
@@ -477,8 +479,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('repairs_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.build_outlined),
-                title: const Text('Repairs & pending tasks'),
-                subtitle: const Text('Track repair costs and pending fixes'),
+                title: Text(strings.repairsTitle),
+                subtitle: Text(strings.repairsSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openRepairs,
               ),
@@ -488,8 +490,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('checklist_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.checklist_rtl_outlined),
-                title: const Text('Agreement checklist & sign'),
-                subtitle: const Text('Verify clauses and capture signature'),
+                title: Text(strings.checklistTitle),
+                subtitle: Text(strings.checklistSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openChecklist,
               ),
@@ -499,8 +501,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('payments_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.calendar_month_outlined),
-                title: const Text('Payment calendar & reminders'),
-                subtitle: const Text('Schedule due dates and reminders'),
+                title: Text(strings.paymentsTitle),
+                subtitle: Text(strings.paymentsSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openPaymentCalendar,
               ),
@@ -510,8 +512,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('utilities_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.bolt_outlined),
-                title: const Text('Utility bills & history'),
-                subtitle: const Text('Track utility bills and payment history'),
+                title: Text(strings.utilitiesTitle),
+                subtitle: Text(strings.utilitiesSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openUtilityBills,
               ),
@@ -521,8 +523,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('compare_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.compare_arrows_outlined),
-                title: const Text('Compare properties'),
-                subtitle: const Text('Compare rent, deposits, and facilities'),
+                title: Text(strings.compareTitle),
+                subtitle: Text(strings.compareSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openPropertyComparison,
               ),
@@ -532,8 +534,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('safety_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.shield_outlined),
-                title: const Text('Emergency & rental safety'),
-                subtitle: const Text('Quick helplines, contacts, and safety tips'),
+                title: Text(strings.safetyTitle),
+                subtitle: Text(strings.safetySubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openEmergencySafety,
               ),
@@ -543,8 +545,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('library_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.menu_book_outlined),
-                title: const Text('Rental library (FAQs & guides)'),
-                subtitle: const Text('Search FAQs and step-by-step rental guides'),
+                title: Text(strings.libraryTitle),
+                subtitle: Text(strings.librarySubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openRentalLibrary,
               ),
@@ -554,8 +556,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('timeline_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.timeline_outlined),
-                title: const Text('Rental timeline'),
-                subtitle: const Text('View payments and rental activities'),
+                title: Text(strings.timelineTitle),
+                subtitle: Text(strings.timelineSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openRentalTimeline,
               ),
@@ -565,8 +567,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('feedback_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.star_rate_outlined),
-                title: const Text('Ratings, feedback & suggestions'),
-                subtitle: const Text('Rate rental experience and share ideas'),
+                title: Text(strings.feedbackTitle),
+                subtitle: Text(strings.feedbackSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openTenantFeedback,
               ),
@@ -576,8 +578,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('analytics_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.bar_chart_outlined),
-                title: const Text('Expense analytics & charts'),
-                subtitle: const Text('Monthly spend trends and category breakdown'),
+                title: Text(strings.analyticsTitle),
+                subtitle: Text(strings.analyticsSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openExpenseAnalytics,
               ),
@@ -587,8 +589,8 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
               key: const Key('pdf_export_entry_card'),
               child: ListTile(
                 leading: const Icon(Icons.picture_as_pdf_outlined),
-                title: const Text('PDF export & reports'),
-                subtitle: const Text('Generate PDF summary of rental records'),
+                title: Text(strings.pdfExportTitle),
+                subtitle: Text(strings.pdfExportSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openPdfExport,
               ),
