@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../models/rental_agreement.dart';
 import '../models/rental_budget.dart';
 import '../services/budget_storage.dart';
+import '../services/privacy_security_service.dart';
+import '../utils/formatters.dart' show formatCurrency;
 
 enum _BudgetFilter { all, healthy, flagged }
 
@@ -211,6 +213,8 @@ class _BudgetEstimateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final hideBalances =
+        PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false;
 
     return Card(
       key: const Key('budget_summary_card'),
@@ -233,7 +237,11 @@ class _BudgetEstimateCard extends StatelessWidget {
                 Expanded(
                   child: _EstimateStat(
                     label: 'Monthly',
-                    value: '₹${budget.monthlyTotal.toStringAsFixed(0)}',
+                    value: formatCurrency(
+                      budget.monthlyTotal,
+                      mask: hideBalances,
+                      decimals: 0,
+                    ),
                     color: colors.onPrimaryContainer,
                     textTheme: textTheme,
                   ),
@@ -241,7 +249,11 @@ class _BudgetEstimateCard extends StatelessWidget {
                 Expanded(
                   child: _EstimateStat(
                     label: '6-Month',
-                    value: '₹${budget.sixMonthEstimate.toStringAsFixed(0)}',
+                    value: formatCurrency(
+                      budget.sixMonthEstimate,
+                      mask: hideBalances,
+                      decimals: 0,
+                    ),
                     color: colors.onPrimaryContainer,
                     textTheme: textTheme,
                   ),
@@ -249,7 +261,11 @@ class _BudgetEstimateCard extends StatelessWidget {
                 Expanded(
                   child: _EstimateStat(
                     label: 'Annual',
-                    value: '₹${budget.annualEstimate.toStringAsFixed(0)}',
+                    value: formatCurrency(
+                      budget.annualEstimate,
+                      mask: hideBalances,
+                      decimals: 0,
+                    ),
                     color: colors.onPrimaryContainer,
                     textTheme: textTheme,
                   ),
@@ -310,6 +326,8 @@ class _RentalBudgetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final hideBalances =
+        PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false;
     final breakdown = budget
         .categoryBreakdown()
         .entries
@@ -381,7 +399,7 @@ class _RentalBudgetCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Monthly estimate: ₹${budget.monthlyTotal.toStringAsFixed(2)}',
+              'Monthly estimate: ${formatCurrency(budget.monthlyTotal, mask: hideBalances)}',
               style: textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: colors.primary,
@@ -389,7 +407,7 @@ class _RentalBudgetCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Annual estimate: ₹${budget.annualEstimate.toStringAsFixed(2)}',
+              'Annual estimate: ${formatCurrency(budget.annualEstimate, mask: hideBalances)}',
               style: textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -399,8 +417,8 @@ class _RentalBudgetCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 budget.remainingIncome! >= 0
-                    ? 'Income ratio: ${budget.housingRatioPercent!.toStringAsFixed(1)}% · Leftover: ₹${budget.remainingIncome!.toStringAsFixed(2)}'
-                    : 'Income ratio: ${budget.housingRatioPercent!.toStringAsFixed(1)}% · Deficit: ₹${(-budget.remainingIncome!).toStringAsFixed(2)}',
+                    ? 'Income ratio: ${budget.housingRatioPercent!.toStringAsFixed(1)}% · Leftover: ${formatCurrency(budget.remainingIncome!, mask: hideBalances)}'
+                    : 'Income ratio: ${budget.housingRatioPercent!.toStringAsFixed(1)}% · Deficit: ${formatCurrency(-budget.remainingIncome!, mask: hideBalances)}',
                 style: textTheme.bodySmall?.copyWith(
                   color: budget.isOverBudget ? colors.error : colors.primary,
                   fontWeight: FontWeight.w600,
@@ -416,7 +434,7 @@ class _RentalBudgetCard extends StatelessWidget {
                   for (final entry in breakdown)
                     Chip(
                       label: Text(
-                        '${entry.key}: ₹${entry.value.toStringAsFixed(0)}',
+                        '${entry.key}: ${formatCurrency(entry.value, mask: hideBalances, decimals: 0)}',
                       ),
                       visualDensity: VisualDensity.compact,
                     ),
@@ -687,3 +705,4 @@ class _BudgetFormDialogState extends State<_BudgetFormDialog> {
     );
   }
 }
+
