@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../models/inspection_report.dart';
 import '../models/rental_agreement.dart';
 import '../services/inspection_storage.dart';
+import '../widgets/summary_cards.dart';
+import 'document_vault_screen.dart';
 import 'pdf_export_screen.dart';
 
 enum _InspectionFilter { all, damaged, moveIn, moveOut }
@@ -110,8 +112,6 @@ class _InspectionReportsScreenState extends State<InspectionReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final visible = _visibleReports();
 
     final totalDamages =
@@ -123,6 +123,16 @@ class _InspectionReportsScreenState extends State<InspectionReportsScreen> {
       appBar: AppBar(
         title: const Text('House Inspections'),
         actions: [
+          IconButton(
+            key: const Key('inspections_open_vault_button'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const DocumentVaultScreen(),
+              ),
+            ),
+            tooltip: 'Document Vault',
+            icon: const Icon(Icons.folder_copy_outlined),
+          ),
           IconButton(
             key: const Key('inspections_export_pdf_button'),
             onPressed: () => Navigator.of(context).push(
@@ -200,39 +210,18 @@ class _InspectionReportsScreenState extends State<InspectionReportsScreen> {
                     const SizedBox(height: 16),
                   ],
                   if (visible.isEmpty)
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          children: [
-                            Icon(
-                              Icons.fact_check_outlined,
-                              size: 40,
-                              color: colors.primary,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              _reports.isEmpty
-                                  ? 'No inspection reports yet'
-                                  : 'No reports match this filter',
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              _reports.isEmpty
-                                  ? 'Create a move-in, move-out, or routine report with room photos and damage notes.'
-                                  : 'Try selecting another filter to view reports.',
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ),
+                    EmptyStateCard(
+                      icon: Icons.fact_check_outlined,
+                      title: _reports.isEmpty
+                          ? 'No inspection reports yet'
+                          : 'No reports match this filter',
+                      subtitle: _reports.isEmpty
+                          ? 'Create a move-in, move-out, or routine report with room photos and damage notes.'
+                          : 'Try selecting another filter to view reports.',
+                      actionLabel: _reports.isEmpty ? null : 'Show All Reports',
+                      onAction: _reports.isEmpty
+                          ? null
+                          : () => setState(() => _filter = _InspectionFilter.all),
                     )
                   else
                     for (final report in visible) ...[
