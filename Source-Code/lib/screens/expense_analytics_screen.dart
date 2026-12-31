@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/expense_analytics.dart';
 import '../services/analytics_service.dart';
+import '../services/privacy_security_service.dart';
+import '../utils/formatters.dart' show formatCurrency;
+import '../widgets/summary_cards.dart';
+import 'pdf_export_screen.dart';
 
 class ExpenseAnalyticsScreen extends StatefulWidget {
   const ExpenseAnalyticsScreen({
@@ -91,6 +95,16 @@ class _ExpenseAnalyticsScreenState extends State<ExpenseAnalyticsScreen> {
       appBar: AppBar(
         title: const Text('Expense Analytics'),
         actions: [
+          IconButton(
+            key: const Key('analytics_open_pdf_button'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const PdfExportScreen(),
+              ),
+            ),
+            tooltip: 'Export PDF Report',
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+          ),
           IconButton(
             key: const Key('analytics_refresh_button'),
             onPressed: _load,
@@ -186,75 +200,33 @@ class _AnalyticsSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final peak = report.highestMonth;
+    final hideBalances =
+        PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false;
 
-    return Card(
+    return SummaryMetricsCard(
       key: const Key('analytics_summary_card'),
-      color: colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: _AnalyticsStat(
-                label: 'Total Spend',
-                value: '₹${report.totalSpend.toStringAsFixed(0)}',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _AnalyticsStat(
-                label: 'Monthly Avg',
-                value: '₹${report.averageMonthlySpend.toStringAsFixed(0)}',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _AnalyticsStat(
-                label: 'Peak Month',
-                value: peak == null ? '—' : peak.shortLabel,
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AnalyticsStat extends StatelessWidget {
-  const _AnalyticsStat({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.textTheme,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: color,
+      metrics: [
+        MetricStatItem(
+          label: 'Total Spend',
+          value: formatCurrency(
+            report.totalSpend,
+            mask: hideBalances,
+            decimals: 0,
           ),
         ),
-        const SizedBox(height: 2),
-        Text(label, style: textTheme.labelMedium?.copyWith(color: color)),
+        MetricStatItem(
+          label: 'Monthly Avg',
+          value: formatCurrency(
+            report.averageMonthlySpend,
+            mask: hideBalances,
+            decimals: 0,
+          ),
+        ),
+        MetricStatItem(
+          label: 'Peak Month',
+          value: peak == null ? '—' : peak.shortLabel,
+        ),
       ],
     );
   }
@@ -323,7 +295,7 @@ class _MonthlyChartCard extends StatelessWidget {
                     ChoiceChip(
                       key: Key('analytics_month_chip_${m.monthKey}'),
                       label: Text(
-                        '${m.shortLabel} (₹${m.total.toStringAsFixed(0)})',
+                        '${m.shortLabel} (${formatCurrency(m.total, mask: PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false, decimals: 0)})',
                       ),
                       selected: m.monthKey == selectedMonthKey,
                       onSelected: (_) => onSelectMonth(m.monthKey),
@@ -448,7 +420,13 @@ class _SelectedMonthCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '₹${summary.total.toStringAsFixed(2)}',
+                  formatCurrency(
+                    summary.total,
+                    mask: PrivacyScope.maybeOf(context)
+                            ?.settings
+                            .hideSensitiveBalances ??
+                        false,
+                  ),
                   style: textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -474,7 +452,7 @@ class _SelectedMonthCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        '${category.label}: ₹${summary.amountFor(category).toStringAsFixed(0)}',
+                        '${category.label}: ${formatCurrency(summary.amountFor(category), mask: PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false, decimals: 0)}',
                         style: textTheme.bodySmall,
                       ),
                     ],
@@ -559,7 +537,7 @@ class _CategoryBreakdownCard extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              '₹${totals[category]!.toStringAsFixed(0)} (${percentages[category]!.toStringAsFixed(0)}%)',
+                              '${formatCurrency(totals[category]!, mask: PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false, decimals: 0)} (${percentages[category]!.toStringAsFixed(0)}%)',
                               style: textTheme.bodySmall?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
