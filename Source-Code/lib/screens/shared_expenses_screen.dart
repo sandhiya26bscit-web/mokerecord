@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../models/rental_agreement.dart';
 import '../models/shared_expense.dart';
 import '../services/expense_storage.dart';
+import '../services/privacy_security_service.dart';
+import '../utils/formatters.dart' show formatCurrency;
+import '../widgets/summary_cards.dart';
 
 enum _ExpenseFilter { all, unsettled, settled }
 
@@ -224,77 +227,20 @@ class _ExpenseSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
+    final hideBalances =
+        PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false;
+    return SummaryMetricsCard(
       key: const Key('expense_summary_card'),
-      color: colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Expanded(
-              child: _SummaryMetric(
-                label: 'Total Spent',
-                value: '₹${totalSpent.toStringAsFixed(2)}',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _SummaryMetric(
-                label: 'Unsettled',
-                value: '₹${unsettledTotal.toStringAsFixed(2)}',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _SummaryMetric(
-                label: 'Transfers',
-                value: '$settlementCount',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-          ],
+      metrics: [
+        MetricStatItem(
+          label: 'Total Spent',
+          value: formatCurrency(totalSpent, mask: hideBalances),
         ),
-      ),
-    );
-  }
-}
-
-class _SummaryMetric extends StatelessWidget {
-  const _SummaryMetric({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.textTheme,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: color,
-          ),
+        MetricStatItem(
+          label: 'Unsettled',
+          value: formatCurrency(unsettledTotal, mask: hideBalances),
         ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: textTheme.labelMedium?.copyWith(color: color),
-        ),
+        MetricStatItem(label: 'Transfers', value: '$settlementCount'),
       ],
     );
   }
@@ -349,7 +295,13 @@ class _SettlementsCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '₹${transfer.amount.toStringAsFixed(2)}',
+                      formatCurrency(
+                        transfer.amount,
+                        mask: PrivacyScope.maybeOf(context)
+                                ?.settings
+                                .hideSensitiveBalances ??
+                            false,
+                      ),
                       style: textTheme.bodyMedium?.copyWith(
                         color: colors.onTertiaryContainer,
                         fontWeight: FontWeight.w800,
@@ -380,12 +332,14 @@ class _SharedExpenseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final hideBalances =
+        PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false;
     final shares = expense.shareBreakdown();
 
     final splitSummary = expense.splitMode == SplitMode.equal
-        ? 'Equal split (${expense.participants.length}) · ₹${expense.perPersonEqualShare.toStringAsFixed(2)} each'
+        ? 'Equal split (${expense.participants.length}) · ${formatCurrency(expense.perPersonEqualShare, mask: hideBalances)} each'
         : shares.entries
-            .map((e) => '${e.key}: ₹${e.value.toStringAsFixed(2)}')
+            .map((e) => '${e.key}: ${formatCurrency(e.value, mask: hideBalances)}')
             .join(' · ');
 
     return Card(
@@ -422,7 +376,7 @@ class _SharedExpenseCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '₹${expense.amount.toStringAsFixed(2)}',
+                      formatCurrency(expense.amount, mask: hideBalances),
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: colors.primary,
