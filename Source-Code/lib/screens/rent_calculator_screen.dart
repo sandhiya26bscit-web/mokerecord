@@ -4,6 +4,7 @@ import '../models/rent_calculation.dart';
 import 'agreements_screen.dart';
 import 'document_vault_screen.dart';
 import 'inspection_reports_screen.dart';
+import 'rental_budget_screen.dart';
 import 'shared_expenses_screen.dart';
 
 class RentCalculatorScreen extends StatefulWidget {
@@ -110,6 +111,14 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const SharedExpensesScreen(),
+      ),
+    );
+  }
+
+  void _openBudgetPlanner() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const RentalBudgetScreen(),
       ),
     );
   }
@@ -331,6 +340,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('Split bills and settle balances'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openExpenses,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('budget_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.account_balance_wallet_outlined),
+                title: const Text('Rental budget planner'),
+                subtitle: const Text('Plan monthly & annual estimates'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openBudgetPlanner,
               ),
             ),
           ],
