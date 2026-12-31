@@ -9,6 +9,7 @@ import 'payment_calendar_screen.dart';
 import 'rental_budget_screen.dart';
 import 'repairs_screen.dart';
 import 'shared_expenses_screen.dart';
+import 'utility_bills_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key, required this.onCalculate});
@@ -182,6 +183,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const PaymentCalendarScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_utilities_tile'),
+              leading: Icon(Icons.bolt_outlined, color: colors.primary),
+              title: const Text('Utility bills & history'),
+              subtitle: const Text('Track electricity, water, gas, and payments'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const UtilityBillsScreen(),
                 ),
               ),
             ),

@@ -10,6 +10,7 @@ import 'payment_calendar_screen.dart';
 import 'rental_budget_screen.dart';
 import 'repairs_screen.dart';
 import 'shared_expenses_screen.dart';
+import 'utility_bills_screen.dart';
 
 class RentCalculatorScreen extends StatefulWidget {
   const RentCalculatorScreen({super.key});
@@ -155,6 +156,14 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const PaymentCalendarScreen(),
+      ),
+    );
+  }
+
+  void _openUtilityBills() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const UtilityBillsScreen(),
       ),
     );
   }
@@ -431,6 +440,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('Schedule due dates and reminders'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openPaymentCalendar,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('utilities_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.bolt_outlined),
+                title: const Text('Utility bills & history'),
+                subtitle: const Text('Track utility bills and payment history'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openUtilityBills,
               ),
             ),
           ],
