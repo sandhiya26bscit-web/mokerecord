@@ -10,6 +10,7 @@ import 'payment_calendar_screen.dart';
 import 'property_comparison_screen.dart';
 import 'rental_budget_screen.dart';
 import 'rental_library_screen.dart';
+import 'rental_timeline_screen.dart';
 import 'repairs_screen.dart';
 import 'shared_expenses_screen.dart';
 import 'utility_bills_screen.dart';
@@ -246,6 +247,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const RentalLibraryScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_timeline_tile'),
+              leading: Icon(Icons.timeline_outlined, color: colors.primary),
+              title: const Text('Rental timeline'),
+              subtitle: const Text('Chronological feed of payments and activities'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const RentalTimelineScreen(),
                 ),
               ),
             ),

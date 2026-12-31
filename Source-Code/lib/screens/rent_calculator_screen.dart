@@ -11,6 +11,7 @@ import 'payment_calendar_screen.dart';
 import 'property_comparison_screen.dart';
 import 'rental_budget_screen.dart';
 import 'rental_library_screen.dart';
+import 'rental_timeline_screen.dart';
 import 'repairs_screen.dart';
 import 'shared_expenses_screen.dart';
 import 'utility_bills_screen.dart';
@@ -191,6 +192,14 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const RentalLibraryScreen(),
+      ),
+    );
+  }
+
+  void _openRentalTimeline() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const RentalTimelineScreen(),
       ),
     );
   }
@@ -511,6 +520,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('Search FAQs and step-by-step rental guides'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openRentalLibrary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('timeline_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.timeline_outlined),
+                title: const Text('Rental timeline'),
+                subtitle: const Text('View payments and rental activities'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openRentalTimeline,
               ),
             ),
           ],
