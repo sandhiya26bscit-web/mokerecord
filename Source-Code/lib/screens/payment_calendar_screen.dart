@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../models/payment_schedule.dart';
 import '../models/rental_agreement.dart';
 import '../services/payment_storage.dart';
+import '../services/privacy_security_service.dart';
+import '../utils/formatters.dart' show formatCurrency;
+import '../widgets/summary_cards.dart';
+import 'expense_analytics_screen.dart';
 
 enum _PaymentFilter { all, reminders, unpaid, paid }
 
@@ -181,6 +185,18 @@ class _PaymentCalendarScreenState extends State<PaymentCalendarScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Payment Calendar'),
+        actions: [
+          IconButton(
+            key: const Key('payments_open_analytics_button'),
+            tooltip: 'Expense Analytics',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ExpenseAnalyticsScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.bar_chart_outlined),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('add_payment_fab'),
@@ -405,74 +421,20 @@ class _PaymentSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
+    final hideBalances =
+        PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false;
+    return SummaryMetricsCard(
       key: const Key('payment_summary_card'),
-      color: colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: _SummaryMetric(
-                label: 'Month Total',
-                value: '₹${monthTotal.toStringAsFixed(0)}',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _SummaryMetric(
-                label: 'Unpaid',
-                value: '₹${monthUnpaid.toStringAsFixed(0)}',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _SummaryMetric(
-                label: 'Reminders',
-                value: '$reminderCount',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-          ],
+      metrics: [
+        MetricStatItem(
+          label: 'Month Total',
+          value: formatCurrency(monthTotal, mask: hideBalances, decimals: 0),
         ),
-      ),
-    );
-  }
-}
-
-class _SummaryMetric extends StatelessWidget {
-  const _SummaryMetric({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.textTheme,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: color,
-          ),
+        MetricStatItem(
+          label: 'Unpaid',
+          value: formatCurrency(monthUnpaid, mask: hideBalances, decimals: 0),
         ),
-        const SizedBox(height: 2),
-        Text(label, style: textTheme.labelMedium?.copyWith(color: color)),
+        MetricStatItem(label: 'Reminders', value: '$reminderCount'),
       ],
     );
   }
@@ -724,7 +686,13 @@ class _PaymentEntryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '₹${entry.amount.toStringAsFixed(2)}',
+                      formatCurrency(
+                        entry.amount,
+                        mask: PrivacyScope.maybeOf(context)
+                                ?.settings
+                                .hideSensitiveBalances ??
+                            false,
+                      ),
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: colors.primary,
