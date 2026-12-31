@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/property_option.dart';
+import '../services/privacy_security_service.dart';
 import '../services/property_comparison_storage.dart';
+import '../utils/formatters.dart' show formatCurrency;
 
 enum _ComparisonSort { lowestCost, mostFacilities, lowestMoveIn }
 
@@ -291,6 +293,8 @@ class _ComparisonHighlightsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final hideBalances =
+        PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false;
 
     return Card(
       key: const Key('comparison_highlights_card'),
@@ -314,7 +318,8 @@ class _ComparisonHighlightsCard extends StatelessWidget {
                   child: _HighlightColumn(
                     label: 'Lowest Cost',
                     title: cheapest.name,
-                    detail: '₹${cheapest.monthlyTotal.toStringAsFixed(0)}/mo',
+                    detail:
+                        '${formatCurrency(cheapest.monthlyTotal, mask: hideBalances, decimals: 0)}/mo',
                     color: colors.onPrimaryContainer,
                     textTheme: textTheme,
                   ),
@@ -332,7 +337,8 @@ class _ComparisonHighlightsCard extends StatelessWidget {
                   child: _HighlightColumn(
                     label: 'Best Value',
                     title: bestValue.name,
-                    detail: '${bestValue.facilityCount} @ ₹${bestValue.monthlyTotal.toStringAsFixed(0)}',
+                    detail:
+                        '${bestValue.facilityCount} @ ${formatCurrency(bestValue.monthlyTotal, mask: hideBalances, decimals: 0)}',
                     color: colors.onPrimaryContainer,
                     textTheme: textTheme,
                   ),
@@ -403,6 +409,8 @@ class _SideBySideMatrixCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final hideBalances =
+        PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false;
 
     return Card(
       key: const Key('comparison_matrix_card'),
@@ -437,7 +445,15 @@ class _SideBySideMatrixCard extends StatelessWidget {
                     cells: [
                       const DataCell(Text('Monthly Rent')),
                       for (final p in properties)
-                        DataCell(Text('₹${p.monthlyRent.toStringAsFixed(0)}')),
+                        DataCell(
+                          Text(
+                            formatCurrency(
+                              p.monthlyRent,
+                              mask: hideBalances,
+                              decimals: 0,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                   DataRow(
@@ -445,7 +461,13 @@ class _SideBySideMatrixCard extends StatelessWidget {
                       const DataCell(Text('Maintenance')),
                       for (final p in properties)
                         DataCell(
-                          Text('₹${p.maintenanceFee.toStringAsFixed(0)}'),
+                          Text(
+                            formatCurrency(
+                              p.maintenanceFee,
+                              mask: hideBalances,
+                              decimals: 0,
+                            ),
+                          ),
                         ),
                     ],
                   ),
@@ -460,7 +482,11 @@ class _SideBySideMatrixCard extends StatelessWidget {
                       for (final p in properties)
                         DataCell(
                           Text(
-                            '₹${p.monthlyTotal.toStringAsFixed(0)}',
+                            formatCurrency(
+                              p.monthlyTotal,
+                              mask: hideBalances,
+                              decimals: 0,
+                            ),
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
@@ -470,14 +496,30 @@ class _SideBySideMatrixCard extends StatelessWidget {
                     cells: [
                       const DataCell(Text('Deposit')),
                       for (final p in properties)
-                        DataCell(Text('₹${p.deposit.toStringAsFixed(0)}')),
+                        DataCell(
+                          Text(
+                            formatCurrency(
+                              p.deposit,
+                              mask: hideBalances,
+                              decimals: 0,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                   DataRow(
                     cells: [
                       const DataCell(Text('Move-In Cost')),
                       for (final p in properties)
-                        DataCell(Text('₹${p.moveInCost.toStringAsFixed(0)}')),
+                        DataCell(
+                          Text(
+                            formatCurrency(
+                              p.moveInCost,
+                              mask: hideBalances,
+                              decimals: 0,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                   DataRow(
@@ -564,7 +606,7 @@ class _PropertyOptionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '₹${property.monthlyTotal.toStringAsFixed(0)} / mo',
+                      '${formatCurrency(property.monthlyTotal, mask: PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false, decimals: 0)} / mo',
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: colors.primary,
@@ -597,11 +639,12 @@ class _PropertyOptionCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               [
-                'Rent ₹${property.monthlyRent.toStringAsFixed(0)}',
-                'Maint ₹${property.maintenanceFee.toStringAsFixed(0)}',
-                'Deposit ₹${property.deposit.toStringAsFixed(0)}',
-                'Move-in ₹${property.moveInCost.toStringAsFixed(0)}',
-                if (perSqFt != null) '₹${perSqFt.toStringAsFixed(1)}/sq ft',
+                'Rent ${formatCurrency(property.monthlyRent, mask: PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false, decimals: 0)}',
+                'Maint ${formatCurrency(property.maintenanceFee, mask: PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false, decimals: 0)}',
+                'Deposit ${formatCurrency(property.deposit, mask: PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false, decimals: 0)}',
+                'Move-in ${formatCurrency(property.moveInCost, mask: PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false, decimals: 0)}',
+                if (perSqFt != null)
+                  '${formatCurrency(perSqFt, mask: PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false, decimals: 1)}/sq ft',
               ].join(' · '),
               style: textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
