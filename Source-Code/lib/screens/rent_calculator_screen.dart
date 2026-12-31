@@ -10,6 +10,7 @@ import 'inspection_reports_screen.dart';
 import 'payment_calendar_screen.dart';
 import 'property_comparison_screen.dart';
 import 'rental_budget_screen.dart';
+import 'rental_library_screen.dart';
 import 'repairs_screen.dart';
 import 'shared_expenses_screen.dart';
 import 'utility_bills_screen.dart';
@@ -182,6 +183,14 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const EmergencySafetyScreen(),
+      ),
+    );
+  }
+
+  void _openRentalLibrary() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const RentalLibraryScreen(),
       ),
     );
   }
@@ -491,6 +500,17 @@ class _RentCalculatorScreenState extends State<RentCalculatorScreen> {
                 subtitle: const Text('Quick helplines, contacts, and safety tips'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openEmergencySafety,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('library_entry_card'),
+              child: ListTile(
+                leading: const Icon(Icons.menu_book_outlined),
+                title: const Text('Rental library (FAQs & guides)'),
+                subtitle: const Text('Search FAQs and step-by-step rental guides'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openRentalLibrary,
               ),
             ),
           ],

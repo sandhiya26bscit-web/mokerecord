@@ -9,6 +9,7 @@ import 'inspection_reports_screen.dart';
 import 'payment_calendar_screen.dart';
 import 'property_comparison_screen.dart';
 import 'rental_budget_screen.dart';
+import 'rental_library_screen.dart';
 import 'repairs_screen.dart';
 import 'shared_expenses_screen.dart';
 import 'utility_bills_screen.dart';
@@ -230,6 +231,21 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const EmergencySafetyScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('dashboard_library_tile'),
+              leading: Icon(Icons.menu_book_outlined, color: colors.primary),
+              title: const Text('Rental library (FAQs & guides)'),
+              subtitle: const Text('Search FAQs, move-in guides, and tenant tips'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const RentalLibraryScreen(),
                 ),
               ),
             ),

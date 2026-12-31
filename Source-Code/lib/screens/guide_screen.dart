@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'emergency_safety_screen.dart';
+import 'rental_library_screen.dart';
 
 class GuideScreen extends StatelessWidget {
   const GuideScreen({super.key});
@@ -31,6 +32,21 @@ class GuideScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const EmergencySafetyScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('guide_library_tile'),
+              leading: Icon(Icons.menu_book_outlined, color: colors.primary),
+              title: const Text('Searchable rental library'),
+              subtitle: const Text('Browse FAQs, move-in guides, and tenant rights'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const RentalLibraryScreen(),
                 ),
               ),
             ),
