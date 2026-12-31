@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/rental_agreement.dart';
 import '../models/tenant_feedback.dart';
 import '../services/tenant_feedback_storage.dart';
+import '../widgets/summary_cards.dart';
 
 enum _FeedbackFilter { all, withSuggestions, topRated, pendingReview }
 
@@ -301,78 +302,21 @@ class _FeedbackSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
+    return SummaryMetricsCard(
       key: const Key('feedback_summary_card'),
-      color: colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: _FeedbackStatColumn(
-                label: 'Avg Rating',
-                value: totalCount == 0
-                    ? '—'
-                    : '${avgRating.toStringAsFixed(1)} ★',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _FeedbackStatColumn(
-                label: 'Recommend',
-                value: totalCount == 0
-                    ? '—'
-                    : '${recommendPct.toStringAsFixed(0)}%',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _FeedbackStatColumn(
-                label: 'Suggestions',
-                value: '$suggestionsCount',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-          ],
+      metrics: [
+        MetricStatItem(
+          label: 'Avg Rating',
+          value: totalCount == 0 ? '—' : '${avgRating.toStringAsFixed(1)} ★',
         ),
-      ),
-    );
-  }
-}
-
-class _FeedbackStatColumn extends StatelessWidget {
-  const _FeedbackStatColumn({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.textTheme,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: color,
-          ),
+        MetricStatItem(
+          label: 'Recommend',
+          value: totalCount == 0 ? '—' : '${recommendPct.toStringAsFixed(0)}%',
         ),
-        const SizedBox(height: 2),
-        Text(label, style: textTheme.labelMedium?.copyWith(color: color)),
+        MetricStatItem(
+          label: 'Suggestions',
+          value: '$suggestionsCount',
+        ),
       ],
     );
   }
