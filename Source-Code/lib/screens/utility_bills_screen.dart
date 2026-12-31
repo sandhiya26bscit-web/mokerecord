@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/rental_agreement.dart';
 import '../models/utility_bill.dart';
+import '../services/privacy_security_service.dart';
 import '../services/utility_storage.dart';
+import '../utils/formatters.dart' show formatCurrency;
+import '../widgets/summary_cards.dart';
 
 enum _BillFilter { all, unpaid, paid, overdue }
 
@@ -183,7 +186,7 @@ class _UtilityBillsScreenState extends State<UtilityBillsScreen> {
                           for (final entry in typeTotals.entries) ...[
                             Chip(
                               label: Text(
-                                '${entry.key.label}: ₹${entry.value.toStringAsFixed(0)}',
+                                '${entry.key.label}: ${formatCurrency(entry.value, mask: PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false, decimals: 0)}',
                               ),
                               visualDensity: VisualDensity.compact,
                             ),
@@ -367,74 +370,20 @@ class _UtilitySummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
+    final hideBalances =
+        PrivacyScope.maybeOf(context)?.settings.hideSensitiveBalances ?? false;
+    return SummaryMetricsCard(
       key: const Key('utility_summary_card'),
-      color: colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: _UtilityMetric(
-                label: 'Unpaid',
-                value: '₹${unpaidTotal.toStringAsFixed(0)}',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _UtilityMetric(
-                label: 'Paid Total',
-                value: '₹${paidTotal.toStringAsFixed(0)}',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-            Expanded(
-              child: _UtilityMetric(
-                label: 'Payments',
-                value: '$historyCount',
-                color: colors.onPrimaryContainer,
-                textTheme: textTheme,
-              ),
-            ),
-          ],
+      metrics: [
+        MetricStatItem(
+          label: 'Unpaid',
+          value: formatCurrency(unpaidTotal, mask: hideBalances, decimals: 0),
         ),
-      ),
-    );
-  }
-}
-
-class _UtilityMetric extends StatelessWidget {
-  const _UtilityMetric({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.textTheme,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: color,
-          ),
+        MetricStatItem(
+          label: 'Paid Total',
+          value: formatCurrency(paidTotal, mask: hideBalances, decimals: 0),
         ),
-        const SizedBox(height: 2),
-        Text(label, style: textTheme.labelMedium?.copyWith(color: color)),
+        MetricStatItem(label: 'Payments', value: '$historyCount'),
       ],
     );
   }
@@ -505,7 +454,13 @@ class _UtilityBillCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '₹${bill.amount.toStringAsFixed(2)}',
+                      formatCurrency(
+                        bill.amount,
+                        mask: PrivacyScope.maybeOf(context)
+                                ?.settings
+                                .hideSensitiveBalances ??
+                            false,
+                      ),
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: colors.primary,
@@ -628,7 +583,13 @@ class _UtilityHistoryCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '₹${record.amount.toStringAsFixed(2)}',
+              formatCurrency(
+                record.amount,
+                mask: PrivacyScope.maybeOf(context)
+                        ?.settings
+                        .hideSensitiveBalances ??
+                    false,
+              ),
               style: textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: colors.primary,
